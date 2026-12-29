@@ -1,34 +1,118 @@
-# Condal Esports · SoloQ Challenge 2.0
-## Fase 2 · Clasificación
+# Condal Esports · SoloQ Challenge
 
-Descomprime el ZIP y abre una terminal en la carpeta que contiene index.html. Ejecuta
-`python -m http.server 8000` (en Windows también sirve `py -m http.server 8000`).
-Abre http://localhost:8000/. Si no hay fuente de partidas configurada, la página principal abre la demostración automáticamente. El modo demo usa seis identidades sintéticas. Para publicar en GitHub Pages coloca el contenido en la raíz de la carpeta publicada. No requiere compilación. Pruebas con Node 22 o superior mediante `node --test`.
+**Versión 2.9.9 · 29 de diciembre de 2026**
 
-## Configuración en js/config.js
+Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
-1. Sustituye el objeto players por un registro como `{p001:'Ana',p002:'Leo'}`. Conserva los identificadores al cambiar el nombre.
-2. En cada edición declara accounts, por ejemplo `[{playerId:'p001',accountId:'a01',aliases:['Ana']}]`. En C3 asigna una sola cuenta por persona. Para los CSV de C3 usa siempre accountId. En el archivo puedes registrar varias cuentas y usar Player si falta accountId y el alias es inequívoco. Si un CSV antiguo solo trae un mismo alias para varias cuentas de una persona, asígnalo a una sola entrada o normaliza las cuentas en el extractor. Evita publicar PUUID y claves privadas.
-3. En matches y ranks indica rutas relativas o enlaces CSV públicos de las pestañas correspondientes. Cada edición tiene sus propios archivos. Las plantillas de data contienen las cabeceras. Actualización cada cinco minutos para la página actual visible. KillEvents es el contrato reservado para otra fase. No se descargan eventos todavía.
-4. Admite Result TRUE/FALSE, Champ numérico y Total Dmg contra campeones. Usa gameStartTimestamp en milisegundos Unix o ISO con zona horaria. La fecha sin hora solo se admite para el histórico sin límites horarios mediante Date en dd/mm/aaaa. Si hay varias partidas el mismo día sin hora se omite la racha de esa persona en esa edición. Time en minutos decimales se redondea a segundos si falta durationSeconds. Se conserva provisionalmente el mínimo de 180 segundos en C3. Para C1 y C2 configura minSeconds según las reglas originales.
-5. Registra capturas en ranked Solo/Duo con queue RANKED_SOLO_5x5, status confirmed, tier en mayúsculas, division IV a I (vacía desde MASTER), lp y capturedAt con zona. Solo los rangos confirmados reciben puesto. El histórico usa el mejor cierre validado entre ediciones. Si hubo varias cuentas históricas deja una única captura final oficial por persona y edición.
+## Inicio rápido
 
-## Cierre
+Abre una terminal en la carpeta que contiene `index.html`. En Windows puedes escribir `cmd` en la barra de direcciones del Explorador y pulsar Intro. Ejecuta uno de estos comandos según tu sistema.
 
-El inicio se presupone el 7 de enero de 2027 a las 00:00 en Madrid. El límite exclusivo es el 1 de febrero a las 00:00 en Madrid (31 de enero a las 23:00 UTC). Importa el inicio efectivo de la partida. Conserva la hora exacta en el extractor y revisa que vuelva a consultar las partidas aún en curso al corte.
+| Sistema | Comando |
+| --- | --- |
+| Windows | `py -m http.server 8000` |
+| macOS o Linux | `python3 -m http.server 8000` |
 
-Tras la medianoche espera a que se procesen las últimas partidas válidas. Guarda el rango tras la última válida de cada cuenta y antes de que otra posterior modifique sus LP. Si ya hay partidas fuera de plazo, contrasta la captura con el historial o evidencia del jugador. Deja final vacío hasta verificar el dato. Una consulta diaria no permite reconstruir por sí sola el rango exacto del cierre. Solo marca final=TRUE para la captura validada.
+Abre [la web local](http://localhost:8000/) y mantén la terminal abierta. Para detener el servidor, pulsa Ctrl+C. Abrir el HTML con doble clic puede bloquear los módulos y la carga de CSV.
 
-Congela los CSV en data, actualiza sus rutas y cambia current.status a 'closed' tras la revisión. El archivo añadirá C3 automáticamente. El reloj por sí solo no lo incorpora. Mantén singleAccount para que C3 siga validando sus reglas originales.
+| Vista | Ruta desde la raíz publicada |
+| --- | --- |
+| Edición activa o más reciente | `index.html` |
+| SC1 y SC2 | `index.html?sc=c1` y `index.html?sc=c2` |
+| Histórico global | `archive.html` |
+| Demostración con datos ficticios | `index.html?demo` |
 
-## Alcance
+En la [demo local](http://localhost:8000/?demo), pulsa **Simular adelantamiento** en Clasificación o **Reproducir** en Mapa de combate. La simulación no escribe en Google Sheets ni cambia los resultados oficiales. Usa **Salir de la demo** para volver a los datos reales.
 
-Incluye fuentes CSV, identidades, validación, totales y ratios, ranking, ficha básica, temas, demostración e histórico aislado. La comparativa avanzada, trofeos, mapa de calor y gráficos de evolución corresponden a fases posteriores. Las imágenes de Data Dragon se sustituyen por iniciales cuando la red falla.
+## Qué incluye
 
-## Panel de la Fase 2
+- **Clasificación** con podio, rango actual, victorias, derrotas, últimas cinco partidas y campeones. Pulsa un jugador para abrir su ficha.
+- **Estadísticas** ordenables por columna, con categorías, totales y vistas por partida o minuto.
+- **Campeones, comparativas y partidas** para explorar el rendimiento individual y comparar jugadores.
+- **Mapa de combate** con zoom y filtros por jugador, lado, evento y partida. La línea temporal acumula eventos desde el inicio hasta el minuto elegido, de 5 a 60 en pasos de 5. Los puntos cercanos se agrupan y se pueden ampliar.
+- **Trofeos** con 16 reconocimientos y premios compartidos en caso de empate.
+- **Histórico global** con resumen, Salón de la Fama y comparativas entre ediciones y jugadores.
+- **Personalización** con tema claro u oscuro y efectos intensos o suaves. El navegador recuerda la elección y respeta el movimiento reducido del dispositivo.
 
-index.html utiliza js/challenge.js y challenge.css. archive.html conserva el diseño de la Fase 1. Para la demo de portada hay diez participantes de ejemplo. La demo de archivo usa otro conjunto de prueba independiente. El contador emplea el reloj del dispositivo y las fechas con zona de js/config.js.
+## Estado de los datos
 
-Incluye profileIconId en RankSnapshots o en la cuenta de js/config.js. Es el entero del icono de invocador. Si la captura de rango confirmado no tiene icono se intenta el de configuración, y si falta se muestran las iniciales. La pestaña Estadísticas utiliza los campos disponibles en Matches. La demo de portada tiene valores simulados. Al conectar los CSV, la tabla y el podio comparten la misma clasificación.
+| Edición | Partidas | Clasificación | Eventos del mapa |
+| --- | --- | --- | --- |
+| SC1 · cerrada | CSV local | Rango y LP de cierre | Pendientes |
+| SC2 · cerrada | CSV local | Rango y LP de cierre | CSV local |
+| SC3 · 7–31 de enero de 2027 | Google Sheets configurado | Faltan rangos iniciales y fuente de rangos actuales | Google Sheets configurado |
 
-Los assets de la demo se distribuyen localmente. Para otros campeones e iconos se consulta Data Dragon. Puedes guardar archivos de Riot en assets con los nombres Ahri.jpg (splash base), Ahri.png (retrato) o 12.png (icono de invocador). El catálogo local corresponde a 16.24.1. Las licencias de las fuentes están en assets. No hay credenciales en el frontend.
+La edición activa es la portada incluso antes del inicio. Los datos de prueba anteriores al torneo quedan fuera de su intervalo. Para comprobar la interfaz antes de que haya resultados, usa **Ver demo**.
+
+### Puntuación exclusiva del SC3
+
+```text
+Base = elo de la temporada anterior − 400
+Puntuación = elo actual − base
+```
+
+Cada división suma 100 puntos desde Hierro IV. A partir de Maestro se usan 2800 puntos más los LP. Oro III con 45 LP equivale a 1345 puntos. Al descontar 400, la base queda en 945. Si el jugador empieza en Hierro IV con 0 LP, su puntuación es **−945**.
+
+Gana la puntuación más alta. Los empates comparten puesto. El rango inicial se consulta en la ficha. Un guion indica que aún falta información para puntuar. SC1 y SC2 conservan su propio criterio de cierre.
+
+### Preparar el SC3
+
+Edita [js/config.js](js/config.js) y verifica estos campos antes de publicar resultados.
+
+1. Comprueba los participantes de `players` y `sc3Accounts`. Conserva el mismo `playerId` aunque cambie el nick. En SC3 se admite una cuenta por persona. Para las ediciones anteriores se pueden vincular varias cuentas y alias a un mismo jugador.
+2. Rellena `current.initialRanks` por `playerId`. Por ejemplo, Oro III con 45 LP se codifica como `{ level: 3, div: 1, lp: 45 }`. Las ligas empiezan en 0 para Hierro y las divisiones IV, III, II e I se codifican de 0 a 3. Mantén `null` si falta el dato.
+3. Configura `current.ranks` con el CSV de rangos actuales. Consulta [RankSnapshots.csv](data/RankSnapshots.csv). Usa la cola `RANKED_SOLO_5x5`, capturas confirmadas y fechas con zona horaria. El icono de invocador se identifica con un número en `profileIconId`.
+4. Verifica los enlaces CSV públicos de `current.matches` y `current.events`. Las plantillas [Matches.csv](data/Matches.csv) y [KillEvents.csv](data/KillEvents.csv) sirven de referencia. Cada fila de partidas representa la participación de un jugador. `Time` expresa minutos decimales y `Total Dmg` mide daño a campeones.
+
+La extracción de Riot se realiza fuera de esta web. Publica únicamente los datos que puedan ser públicos. Revisa los CSV, las hojas enlazadas y el historial de Git antes de hacer público el repositorio. Mantén las claves de API, credenciales y PUUID sin anonimizar fuera del repositorio.
+
+La actualización automática se programa cada cinco minutos en las vistas compatibles, con la pestaña visible y la ficha cerrada. Los adelantamientos comparan lecturas válidas de la misma sesión con los mismos jugadores clasificados. Recargar la página reinicia esa comparación.
+
+### Cierre e histórico
+
+El SC3 admite partidas iniciadas desde el 7 de enero de 2027 a las 00:00 hasta antes del 1 de febrero a las 00:00, hora peninsular española. Una partida iniciada el 31 de enero a las 23:59 cuenta aunque termine después. Se excluyen partidas de menos de 180 segundos.
+
+1. Espera a que terminen las últimas partidas válidas y vuelve a consultar sus resultados.
+2. Verifica el rango tras la última partida válida de cada cuenta. Una captura diaria puede incluir partidas posteriores al cierre. Marca `final=TRUE` solo tras validar la captura.
+3. Guarda los CSV definitivos en [data/archive](data/archive), actualiza sus rutas y conserva `singleAccount`, los rangos iniciales y el ajuste de 400 puntos.
+4. Cambia `current.status` a `'closed'` y comprueba el histórico. El fin de la cuenta atrás por sí solo no incorpora la edición.
+
+El histórico agrupa por `playerId` y solo acumula ediciones cerradas. Suma contadores, recalcula ratios desde los totales, conserva máximos con su edición y muestra el mejor rango de cierre. Los datos ausentes se indican como N/D o con avisos de cobertura parcial. La comparativa de ediciones puede mostrar el SC3 por separado mientras esté activo.
+
+## Publicación y mantenimiento
+
+Sube el contenido completo del proyecto a la raíz que publiques en GitHub Pages. Conserva la estructura de carpetas y las mayúsculas de los nombres. Si publicas desde una rama con el proyecto en la raíz, selecciona esa rama y `/(root)` en **Settings → Pages**. Comprueba la portada, el histórico y la demo desde la URL publicada.
+
+Para aplicar un parche, extrae sus archivos sobre la versión indicada respetando sus rutas. Un parche incremental requiere el proyecto base. Incluye el README actualizado en el mismo commit que los cambios de código.
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| [index.html](index.html) y [archive.html](archive.html) | Portada de edición e histórico |
+| [js/challenge.js](js/challenge.js) | Interfaz, navegación, filtros, fichas y animaciones |
+| [js/config.js](js/config.js) | Ediciones, cuentas, fuentes, fechas y versión de Data Dragon |
+| [js/io.js](js/io.js) y [js/core.js](js/core.js) | Lectura, validación y cálculos estadísticos |
+| [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
+| [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
+
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 2.9.9 cuenta con 31 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+
+## Historial de cambios
+
+### 2.9.9
+
+- Añadidos contadores animados, bordes luminosos y distintivo de primer puesto en ediciones cerradas. Retirado el efecto linterna del podio.
+- Añadidos indicadores de cambio de posición en SC3 y simulación de adelantamientos en la demo.
+- Incorporados reproducción, pausa, repetición y resaltado de zonas con nuevos eventos en el mapa.
+- Añadidos perspectiva en tarjetas de trofeos para ratón, efectos al desplegar clasificaciones y controles táctiles adaptados.
+
+### 2.9.8b
+
+- Incorporados el selector de intensidad, la preferencia persistente, las partículas y las entradas escalonadas del podio, las fichas y los trofeos.
+
+### 2.9.8
+
+- Incorporadas microanimaciones y transiciones para las interacciones con la interfaz.
+
+## Créditos
+
+Proyecto amateur independiente de Condal Esports. League of Legends y sus recursos gráficos pertenecen a Riot Games. El panel utiliza recursos locales y de Data Dragon. Las licencias de las fuentes se incluyen en [assets](assets).
