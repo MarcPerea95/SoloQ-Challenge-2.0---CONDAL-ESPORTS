@@ -481,3 +481,114 @@ nav a[aria-current]::after,.tab[aria-pressed=true]::after,nav a:focus-visible::a
   .mapTimeline .replay{font-size:12px;padding:7px 10px}
   .timeHead strong{font-size:16px}
 }
+
+/* Ficha de jugador. Solo se desplaza el contenido de la pestaña. */
+dialog[open]{width:min(920px,96vw);max-height:94dvh;overflow:hidden;border-color:color-mix(in srgb,var(--gold) 42%,var(--line))}
+dialog form{z-index:6}
+dialog form button{min-height:40px;border:1px solid #fff4}
+dialog article{height:min(830px,92dvh);display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+dialog article section{min-height:0;padding:0;display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1fr)}
+dialog .details{overflow:auto;overscroll-behavior:contain;padding:16px 22px;scrollbar-color:var(--line) transparent;background:var(--bg)}
+dialog .cover{height:clamp(155px,22dvh,204px);background:repeating-linear-gradient(120deg,transparent 0 34px,#ddba7012 35px 36px),linear-gradient(110deg,#081120,#17515c)}
+dialog .cover>img{object-position:center 28%;width:82%;margin-left:18%}
+dialog .cover:after{background:linear-gradient(90deg,#05111f 18%,#061321ba 39%,transparent 80%),linear-gradient(0deg,#04102195,transparent 65%)}
+dialog .profileTitle{bottom:14px;left:24px}
+dialog .profileTitle small{font:700 12px Inter,Arial;text-transform:uppercase;letter-spacing:1.6px}
+dialog .profileTitle .id{font-size:clamp(34px,5dvh,48px);margin:4px 0}
+dialog .profileTitle .id img{width:46px;height:46px;border:2px solid #edc677;box-shadow:0 0 0 3px #07111c}
+.rankStrip{display:flex;align-items:center;gap:12px;color:#c6d6e5;font-size:12px}
+.rankStrip .league,.rankStrip .unranked{color:#d1dae4}
+.light .rankStrip .league strong{color:var(--dark)}
+.profileTitle .league[data-tier]::before{width:30px;height:28px}
+.profileKPIs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--gold);padding:12px 0 6px}
+.profileKPIs .metric{background:none;border:none;text-align:center;border-radius:0;padding:2px 0}
+.profileKPIs .metric+.metric{border-left:1px solid var(--line)}
+.profileKPIs .metric b{font-size:27px;margin:2px 0;line-height:1.1}
+.winMeter{display:block;width:64%;height:4px;margin:6px auto 0;border-radius:4px;background:linear-gradient(to right,var(--win) var(--wins),var(--loss) 0)}
+dialog .innerTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+dialog .innerTabs .tab{min-height:44px}
+dialog .tab[aria-pressed=true]{background:linear-gradient(transparent,color-mix(in srgb,var(--gold) 9%,transparent))}
+.profileSplit,.statGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+.profileBox,.statGroup,.playerLine{border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:14px}
+dialog h3,.statHead strong{margin:0;color:var(--gold);font:700 18px 'Barlow Condensed',Arial;text-transform:uppercase;letter-spacing:.7px}
+.statHead,.statPair,.pickRow,.pickName,.playerLine,.profileFoot{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.statHead span,.statPair,.pickRow>span,.profileFoot span{font-size:12px;color:var(--muted)}
+.statPanel>.statHead{margin-bottom:12px}
+.statGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.statPair{padding:9px 0;border-bottom:1px solid var(--line)}
+.statPair:last-child{border:0;padding-bottom:0}
+.statPair b{color:var(--ink);font-size:14px}
+.trend{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:20px 0 12px}
+.resultTile{display:grid;justify-items:stretch;overflow:hidden;border-radius:4px;background:var(--loss);color:#06121b;font-size:11px;padding:0}
+.resultTile.won{background:var(--win)}
+.light .resultTile{color:white}
+.resultTile b{padding:3px}
+.resultTile img{aspect-ratio:1;object-fit:cover}
+.pickRow{width:100%;min-height:40px;padding:4px 0;border-bottom:1px solid var(--line)}
+.pickRow:last-child{border:0}
+.pickRow .champ{font-size:17px;gap:7px;flex:1;text-align:left;overflow-wrap:anywhere;min-width:0}
+.pickRow .champ img{width:29px;height:29px}
+.pickRow b{min-width:70px;text-align:right;font-size:13px}
+dialog .overviewBody .metrics{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+dialog .overviewBody .metric{padding:10px;background:var(--panel);overflow-wrap:anywhere}
+dialog .overviewBody .metric small{letter-spacing:0;font-size:10px}
+.merits h3{margin:14px 0 7px}
+.scoreBreakdown summary{color:var(--gold);cursor:pointer;font-weight:600}
+.playerLine{margin-bottom:7px;padding:10px 14px}
+.pickName{justify-content:flex-start;flex:1;min-width:0;overflow-wrap:anywhere}
+.pickName img{width:42px;height:42px;border-radius:5px}
+.pickName strong{font:700 19px 'Barlow Condensed',Arial}
+.playerLine small{font-size:10px;display:block;margin:3px 0;letter-spacing:0}
+.listValue,.playerLine>b{width:16%;text-align:right}
+.profileFoot{border-top:1px solid var(--line);padding:8px 20px;justify-content:flex-start}
+.profileFoot:empty{display:none}
+.stepPlayer,.comparePlayer{height:44px;border-radius:5px}
+.stepPlayer{font-size:22px;border:1px solid var(--line);width:44px}
+.comparePlayer{margin-left:auto;background:var(--gold);color:var(--bg);font:700 16px 'Barlow Condensed',Arial;text-transform:uppercase;padding:0 18px}
+dialog button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(hover:hover){
+  .pickRow:hover,.stepPlayer:hover{color:var(--gold);background:var(--bg)}
+  .comparePlayer:hover{color:var(--bg);filter:brightness(1.12)}
+  .resultTile:hover{translate:0 -4px}
+}
+@media(max-width:760px){
+  dialog[open]{width:100%;max-width:100%;margin:auto 0 0;max-height:98dvh;border-radius:14px 14px 0 0}
+  dialog article{height:calc(96dvh - env(safe-area-inset-bottom))}
+  dialog .details{padding:10px}
+  dialog .cover{height:150px}
+  dialog .profileTitle{left:14px;bottom:10px}
+  dialog .profileTitle .id img{width:37px;height:37px}
+  dialog .profileTitle .id{font-size:31px}
+  dialog .profileTitle small{font-size:10px}
+  .profileKPIs{padding:8px 0 2px}
+  .profileKPIs .metric b{font-size:clamp(16px,5vw,21px)}
+  .profileKPIs .metric small{letter-spacing:0;font-size:9px}
+  dialog .innerTabs .tab{font-size:clamp(13px,3.8vw,16px);letter-spacing:0}
+  .profileSplit,.statGrid{grid-template-columns:100%;gap:8px}
+  dialog .overviewBody .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+  dialog .overviewBody .metric b{font-size:20px}
+  .profileBox,.statGroup{padding:10px}
+  .trend{margin:10px 0 4px;gap:3px}
+  .resultTile{min-height:44px}
+  .playerLine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 8px;padding:10px}
+  .pickName{grid-column:span 2}
+  .listValue,.playerLine>b{width:auto;font-size:13px}
+  .playerLine .listValue:nth-child(3){text-align:left}
+  .playerLine .listValue:last-child{grid-column:3}
+  .playerLine:has(>b) .listValue:nth-child(3){grid-column:span 2}
+  .profileFoot{padding:6px 10px;gap:6px}
+  .comparePlayer{font-size:14px;padding:0 10px}
+}
+@media(max-height:560px){
+  dialog[open]{overflow:auto}
+  dialog article{height:auto;display:block}
+  dialog .details{overflow:visible}
+  dialog .profileFoot{position:sticky;bottom:0;background:var(--panel)}
+}
+.resultTile .fallback{min-width:0;width:100%;height:auto;aspect-ratio:1;border:0;border-radius:0;background:#17283b;color:#f6dfa3;font-size:11px}
+.resultTile:is(:hover,:focus-visible){color:#06121b}
+.light .resultTile:is(:hover,:focus-visible){color:white}
+.playerLine.selectedMatch{outline:2px solid var(--gold);outline-offset:-2px;background:color-mix(in srgb,var(--gold) 9%,var(--panel))}
+dialog .profileTitle .fallback{color:#edc677;border-color:#edc67780}
+@media(max-width:365px){.trend{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}}
+@media(prefers-reduced-motion:reduce){.resultTile:hover{translate:none}}

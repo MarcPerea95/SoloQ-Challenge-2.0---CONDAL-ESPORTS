@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 2.9.11 · 29 de diciembre de 2026**
+**Versión 2.9.12 · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -33,6 +33,15 @@ En la [demo local](http://localhost:8000/?demo), pulsa **Simular adelantamiento*
 - **Trofeos** con 16 reconocimientos y premios compartidos en caso de empate.
 - **Histórico global** con resumen, Salón de la Fama y comparativas entre ediciones y jugadores.
 - **Personalización** con tema claro u oscuro y efectos intensos o suaves. El navegador recuerda la elección y respeta el movimiento reducido del dispositivo.
+
+## Ficha de jugador
+
+Pulsa el nombre de un jugador o una tarjeta del podio. Las flechas inferiores recorren la clasificación y mantienen la pestaña activa. **Comparar jugadores** abre la comparativa con el jugador de la ficha seleccionado. Pulsa Esc o **Cerrar** para volver.
+
+- **Resumen** muestra hasta diez resultados de izquierda a derecha, con el más reciente al final. Pulsa uno para localizar la partida. Los tres campeones más jugados dan acceso a la lista completa. En SC3 se incluye el desglose de puntuación y el rango inicial.
+- **Estadísticas** permite consultar totales, cifras por partida o por minuto sin modificar los filtros de la página principal. Si faltan valores de una métrica en alguna partida, esa métrica figura como N/D.
+- **Campeones** detalla partidas, victorias, derrotas, winrate, KDA y daño por minuto.
+- **Últimas 10** empieza por la partida más reciente. En el histórico se identifica la edición de cada partida.
 
 ## Estado de los datos
 
@@ -128,9 +137,15 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 2.9.11 cuenta con 32 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 2.9.12 cuenta con 32 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ## Historial de cambios
+
+### 2.9.12
+
+- Rediseñada la ficha de jugador de cada edición y del histórico para escritorio y móvil.
+- Añadidos navegación entre jugadores, selección de una partida desde el resumen y filtros de estadísticas independientes.
+- Adaptadas las listas de campeones y partidas a pantallas estrechas.
 
 ### 2.9.11
 

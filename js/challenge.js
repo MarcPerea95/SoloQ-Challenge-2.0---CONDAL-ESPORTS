@@ -154,10 +154,20 @@ function statFilters(change){
   return box('filters',group,unit);
 }
 function profileStats(p){
-  const block=box('details');
-  for(const [group,fields] of Object.entries(groups).slice(1)){
-    block.append(el('h3',group+' · Totales'),cards(Object.entries(fields).map(([label,key])=>[label,metric(p,key,group,'total')])));
-  }
+  const block=box('statPanel'),values=box('statGrid');
+  const paint=unit=>{
+    values.replaceChildren();
+    for(const [group,fields] of Object.entries(groups).slice(1)){
+      const list=box('statGroup',el('h3',group));
+      for(const [label,key] of Object.entries(fields)){
+        list.append(box('statPair',el('span',label),el('b',format(metric(p,key,group,unit)))));
+      }
+      values.append(list);
+    }
+  };
+  block.append(box('statHead',el('strong','Rendimiento'),selector('Mostrar estadísticas',
+    [['total','Totales'],['game','Por partida'],['minute','Por minuto']],'total',paint)),values);
+  paint('total');
   return block;
 }
 function recentForm(p){
@@ -331,55 +341,127 @@ function badges(p){
   const list=awards(standings).filter(a=>a.winners.includes(p));
   return box('badges',...list.map(a=>el('span',a.title)));
 }
-function profile(p){
+// Cada fila muestra el mismo contenido en móvil, con las métricas en una segunda línea.
+function playerList(p,recent=false){
+  const list=box('playerList');
+  const rows=recent?p.gamesList.slice(-10).reverse():p.picks;
+  if(!rows.length)return el('p',recent?'Aún no hay partidas.':'Aún no hay campeones registrados.','empty');
+  for(const g of rows){
+    const name=recent?(champions[g.champion]|| (g.champion?'ID '+g.champion:'N/D')):g.name;
+    const pair=(label,value)=>box('listValue',el('small',label),el('b',value));
+    const title=box('pickName',art('champion',name==='N/D'?null:name,name),
+      box('',el('strong',name),el('small',recent?day(g)+(globalPage?' · '+short(g.edition):''):g.games+(g.games===1?' partida':' partidas'))));
+    if(recent){
+      list.append(box('playerLine',title,el('b',g.win?'Victoria':'Derrota',g.win?'positive':'negative'),
+        pair('K / D / A',[g.kills,g.deaths,g.assists].map(format).join(' / ')),pair('Tiempo',duration(g.seconds))));
+    }else{
+      list.append(box('playerLine',title,pair('V / D',g.wins+' / '+g.losses),pair('Winrate',pct(g.wr)),
+        pair('KDA',format(g.kda)),pair('Daño/min',format(g.dpm))));
+    }
+  }
+  return list;
+}
+function profile(p,selected='Resumen',direction=0){
+  const pos=standings.indexOf(p);
   const cover=box('cover');
   if(p.pool.length) cover.append(art('splash',p.pool[0],p.pool[0]));
-  const heading=box('profileTitle',el('small',globalPage?'Histórico · '+[...p.editions].map(short).join(' / '):code(current)+' · Puesto '+p.place),
-    identity(p,'div'),el('div',rankLabel(p.rank)+(globalPage&&p.rank?' · Mejor cierre '+short(p.rank.edition):'')));
+  const scope=globalPage?'Histórico · '+[...p.editions].map(short).join(' / '):code(current)+(p.place==='—'?' · Sin clasificar':' · Puesto '+p.place);
+  const heading=box('profileTitle',el('small',scope),identity(p,'div'),
+    box('rankStrip',rankCell(p.rank),globalPage&&p.rank?el('span','Cierre '+short(p.rank.edition)):''));
   if(useDiff)heading.append(box('diffLine','Puntuación',diffBadge(p)));
   cover.append(heading);
-  const body=el('section');
-  const tabs=box('innerTabs'),details=box('details');
-  const record=p.records.map(r=>r.best+' · '+short(r.edition)).join(' / ')||(p.hasStreakData?'0':'N/D');
+  const body=el('section'),tabs=box('innerTabs'),details=box('details');
+  const recent=p.gamesList.slice(-10);
+  const record=p.records.map(r=>r.best+(globalPage?' · '+short(r.edition):'')).join(' / ')||(p.hasStreakData?'0':'N/D');
   const coverage=Object.entries(p.coverage).filter(([,n])=>n<p.games).map(([k,n])=>k+' '+n+'/'+p.games);
-  const recent=()=>matches([...p.gamesList].reverse().slice(0,10),false);
   const summary=()=>{
-    const row=recentForm(p);
-    const main=box('overview',box('detailBlock',el('small','Últimas 5'),row),
-      box('detailBlock',el('small','Mejor racha'),el('b',record)),
-      box('detailBlock',el('small','Campeones'),picks(p)));
-    const block=box('overviewBody',main,
-      cards([['Asesinatos',p.kills],['Muertes',p.deaths],['Asistencias',p.assists],['Daño/min',p.dpm],['CS/min',p.csm],['Visión/partida',p.avgVision]]),
-      badges(p),el('p','Cuentas · '+[...p.accounts].join(' · '),'hint'));
+    const trend=box('trend');
+    for(const g of recent){
+      const name=champions[g.champion];
+      const tile=action('',()=>{
+        show('Últimas 10');
+        // La tira avanza en orden cronológico. La lista empieza por la partida más reciente.
+        const match=details.querySelector('.playerList').children[recent.length-1-recent.indexOf(g)];
+        match.classList.add('selectedMatch');
+        match.tabIndex=-1;
+        match.focus({preventScroll:true});
+        match.scrollIntoView({block:'nearest'});
+      },'resultTile '+(g.win?'won':'lost'));
+      tile.title=[name,day(g),g.win?'Victoria':'Derrota'].filter(Boolean).join(' · ');
+      tile.setAttribute('aria-label',tile.title+' · Ver últimas partidas');
+      tile.append(art('champion',name||null,name||'—'),el('b',g.win?'V':'D'));
+      trend.append(tile);
+    }
+    const form=box('profileBox',box('statHead',el('h3','Forma reciente'),el('span',
+      recent.length?recent.filter(g=>g.win).length+' V · '+recent.filter(g=>!g.win).length+' D':'')),
+      recent.length?trend:el('p','Sin partidas registradas','hint'),
+      box('statPair',el('span','Mejor racha de victorias'),el('b',record)));
+    const best=box('profileBox',el('h3','Más jugados'));
+    for(const c of p.picks.slice(0,3)){
+      const pick=action('',()=>show('Campeones'),'pickRow');
+      pick.append(champ(c.name),el('span',c.games+' PJ'),el('b',pct(c.wr)));
+      best.append(pick);
+    }
+    if(!p.picks.length)best.append(el('p','Sin campeones registrados','hint'));
+    const block=box('overviewBody',box('profileSplit',form,best),
+      cards([['Asesinatos',p.kills],['Muertes',p.deaths],['Asistencias',p.assists],['Daño/min',p.dpm],['CS/min',p.csm],['Visión/partida',p.avgVision]]));
+    const prizes=badges(p);
+    if(prizes.childElementCount)block.append(box('merits',el('h3','Trofeos · '+prizes.childElementCount),prizes));
     if(useDiff){
-      const score=box('scoreBreakdown',box('diffLine','Rango inicial',p.initial?rankCell(p.initial):'Pendiente'),
+      const score=el('details','','scoreBreakdown');
+      score.open=true;
+      score.append(el('summary','Rango inicial y cálculo de puntos'),
+        box('diffLine','Rango inicial',p.initial?rankCell(p.initial):'Pendiente'),
         box('diffLine','Rango actual',p.rank?rankCell(p.rank):'Pendiente'));
       if(p.base!=null){
         score.append(box('diffLine','Base ajustada',el('b',p.previous+' − '+current.adjustment+' = '+p.base)));
         if(p.diff!=null)score.append(box('diffLine',p.now+' − ('+p.base+')',diffBadge(p)));
         else score.append(box('diffLine','Salida desde Hierro IV · 0 LP',el('b',signed(-p.base))));
       }
-      block.prepend(score);
+      block.append(score);
     }
-    if(coverage.length) block.append(el('p','Cobertura parcial · '+coverage.join(' · '),'hint'));
-    if(standings.length>1) block.append(action('Comparar con otro jugador',()=>{
-      dialog.close();leftId=p.id;rightId=standings.find(q=>q!==p).id;go('comparar');
-    }));
+    block.append(el('p','Cuentas · '+[...p.accounts].join(' · '),'hint'));
+    if(coverage.length)block.append(el('p','Cobertura parcial · '+coverage.join(' · '),'hint'));
     return block;
   };
-  const views={'Resumen':summary,'Estadísticas':()=>profileStats(p),'Campeones':()=>champsView(p.picks),'Últimas 10':recent};
-  for(const [title,render] of Object.entries(views)){
-    const tab=action(title,()=>{
-      for(const b of tabs.children) b.setAttribute('aria-pressed',String(b===tab));
-      details.replaceChildren(render());
-    },'tab');
-    tabs.append(tab);
+  const views={'Resumen':summary,'Estadísticas':()=>profileStats(p),'Campeones':()=>playerList(p),'Últimas 10':()=>playerList(p,true)};
+  const buttons=new Map();
+  function show(title){
+    selected=title;
+    for(const [label,b] of buttons)b.setAttribute('aria-pressed',String(label===title));
+    details.replaceChildren(views[title]());
+    details.scrollTop=0;
+    if(dialog.open)buttons.get(title).focus({preventScroll:true});
   }
-  tabs.firstChild.click();
-  body.append(cards([['Partidas',p.games],['V / D',p.w+' / '+p.l],['Winrate',pct(p.wr)],['KDA',p.kda]]),tabs,details);
-  $('article').replaceChildren(cover,body);
+  for(const title of Object.keys(views)){
+    const tab=action(title,()=>show(title),'tab');
+    buttons.set(title,tab);tabs.append(tab);
+  }
+  const metrics=cards([['Partidas',p.games],['V / D',p.w+' / '+p.l],['Winrate',pct(p.wr)],['KDA',p.kda]],'profileKPIs');
+  if(p.wr!=null){
+    const meter=el('i','','winMeter');
+    meter.style.setProperty('--wins',p.wr+'%');
+    metrics.children[2].append(meter);
+  }
+  body.append(metrics,tabs,details);
+  const foot=box('profileFoot');
+  if(standings.length>1){
+    const step=delta=>profile(standings[(pos+delta+standings.length)%standings.length],selected,delta);
+    const arrow=delta=>{
+      const btn=action(delta<0?'←':'→',()=>step(delta),'stepPlayer');
+      btn.setAttribute('aria-label',delta<0?'Jugador anterior':'Jugador siguiente');
+      return btn;
+    };
+    foot.append(arrow(-1),el('span',(pos+1)+' / '+standings.length),arrow(1),
+      action('Comparar jugadores',()=>{
+        dialog.close();leftId=p.id;rightId=standings.find(q=>q!==p).id;go('comparar');
+      },'comparePlayer'));
+  }
+  $('article').replaceChildren(cover,body,foot);
   dialog.setAttribute('aria-label','Perfil de '+p.name);
-  dialog.showModal();
+  show(selected);
+  if(!dialog.open)dialog.showModal();
+  if(direction)foot.querySelectorAll('button')[direction<0?0:1].focus({preventScroll:true});
   dialog.scrollTop=0;
   sparks(cover,16,61);
 }
