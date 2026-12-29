@@ -1,0 +1,61 @@
+:root{color-scheme:dark;--bg:#08111c;--panel:#101e2d;--ink:#f2ecdd;--dim:#a1b5c5;--line:#25394a;--gold:#e4c384;--green:#55d5b6;--red:#f18888}
+:root.light{color-scheme:light;--bg:#f4f1e9;--panel:#fffefa;--ink:#142638;--dim:#526577;--line:#d5d9d7;--gold:#845f1c;--green:#067361;--red:#ae3740}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1120px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.bar,.head,.tools,nav,#tabs,.person{display:flex;align-items:center;gap:18px}
+.bar{min-height:72px}.brand{letter-spacing:2px;font-size:13px;margin-right:auto}
+.brand span,.brand b,small,a[aria-current],button[aria-pressed=true]{color:var(--gold)}
+.brand span{font-size:21px;vertical-align:middle}
+button,select,a{font:inherit;color:var(--dim);cursor:pointer;text-decoration:none}
+button,select{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 13px}
+button:hover,a:hover,select:hover{color:var(--gold);border-color:var(--gold)}
+#theme{font-size:21px;line-height:1.2}
+.hero{margin-top:30px;position:relative;overflow:hidden;border:1px solid #416071;border-radius:12px;background:#102538;color:#fff4dc}
+canvas,.hero:after{position:absolute;inset:0;width:100%;height:100%}
+.hero:after{content:'';background:linear-gradient(90deg,#081521 0%,#091727d9 35%,transparent 72%)}
+.intro{position:relative;z-index:1;padding:46px 4%}
+small{font-size:11px;letter-spacing:2.5px;font-weight:700}
+.intro small{color:#ecd098}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0}
+h1{font-size:clamp(34px,5vw,65px);letter-spacing:-2px;line-height:1.25;margin:9px 0}
+p{margin:0;color:var(--dim)}.intro p{color:#d2e0e9}
+.tools,.head{justify-content:space-between;margin:22px 0;flex-wrap:wrap}
+#tabs{gap:7px;flex-wrap:wrap}#tabs button{border:0;background:none;padding:7px}
+#tabs button[aria-pressed=true]{box-shadow:0 2px var(--gold);border-radius:0}
+#status,footer{font-size:13px;color:var(--dim)}
+#status.warn{color:var(--gold)}
+#summary,#profile{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;gap:12px}
+.metric,.panel,dialog{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.metric{padding:18px 22px;color:var(--dim);font-size:13px}
+.metric strong{display:block;color:var(--ink);font:31px Georgia;margin-top:6px}
+.head{padding:0 22px}h2{font-size:26px}
+table{width:100%;border-collapse:collapse;text-align:right}
+td,th{padding:15px 20px;border-top:1px solid var(--line)}
+th{font-size:12px;font-weight:500;color:var(--dim)}
+td:nth-child(2),th:nth-child(2){text-align:left}
+td:first-child{color:var(--gold);width:45px}
+.person{padding:0;border:0;color:var(--ink);font-weight:600;gap:10px}
+.avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--line);color:var(--gold)}
+.avatar img{width:100%;grid-area:1/1}
+.up{color:var(--green)}.down{color:var(--red)}
+.empty{text-align:center;padding:44px 20px 58px;border-top:1px solid var(--line)}
+.empty p{margin:10px auto 20px;max-width:450px}
+footer{text-align:center;padding:35px 0}
+dialog{color:var(--ink);width:min(520px,94%);padding:26px}
+dialog::backdrop{background:#010a13bb}form{float:right}#profile{grid-template-columns:1fr 1fr}
+@media(max-width:800px){
+.bar{gap:10px}.brand b,td:nth-child(6),th:nth-child(6),td:nth-child(7),th:nth-child(7){display:none}
+td,th{padding:12px 8px}#summary{grid-template-columns:repeat(2,1fr)}
+.hero canvas{width:900px;left:auto;right:-110px}.intro{padding:32px 5%}
+.hero:after{background:linear-gradient(90deg,#081521eb,#09172766)}
+}
+@media(max-width:520px){
+body{font-size:13px}.brand{letter-spacing:0;font-size:11px}nav{gap:9px}
+#theme{padding:6px}.metric{padding:12px}.metric strong{font-size:23px}
+.head{padding:0 10px;gap:6px}h2{font-size:20px}select{padding:7px}
+td:nth-child(4),th:nth-child(4),.avatar{display:none}
+td:first-child{width:auto}td{overflow-wrap:anywhere;font-size:12px}
+.tools{gap:10px}#tabs{gap:3px}.intro p{font-size:12px}
+}
