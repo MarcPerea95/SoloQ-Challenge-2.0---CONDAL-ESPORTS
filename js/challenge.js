@@ -1068,9 +1068,12 @@ async function combatMap(){
   target.replaceChildren(box('mapViewport',timeline,box('mapHeader',label,toolbar),board,summary),controls);options();
 }
 
-const routes=sections(globalPage);
 const weeklyEnabled=!globalPage&&current.id==='c3';
-if(weeklyEnabled)routes.semanal='Progresión Semanal';
+const baseRoutes=sections(globalPage);
+// El orden del menú y del teclado coincide con el de las rutas.
+const routes=weeklyEnabled
+  ? {clasificacion:baseRoutes.clasificacion,semanal:'Progresión Semanal',...baseRoutes}
+  : baseRoutes;
 async function weeklyView(){
   const target=box('weeklyTarget');
   content.append(target);
