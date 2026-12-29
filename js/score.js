@@ -1,4 +1,4 @@
-export const usesDifferential=edition=>edition?.id==='c3' && Number.isFinite(edition.adjustment);
+export const usesDifferential=edition=>edition?.id==='c2'||(edition?.id==='c3' && Number.isFinite(edition.adjustment));
 
 // Cada posición de una fila corresponde a IV, III, II e I.
 const bases=[

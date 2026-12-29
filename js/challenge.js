@@ -13,6 +13,8 @@ const params=new URLSearchParams(location.search);
 const globalPage=document.body.hasAttribute('data-global');
 const current=editions.find(e=>e.id===params.get('sc'))??home;
 const useDiff=!globalPage&&usesDifferential(current);
+const sc2=!globalPage&&current.id==='c2';
+const rankCaption=current.status==='closed'?'Rango final':'Rango actual';
 let sets=[],games=[],revision=0,compact=false;
 const content=$('#content');
 const dialog=$('dialog');
@@ -252,7 +254,7 @@ function ceremony(preview=false){
   seal.setAttribute('aria-hidden','true');
   const names=box('finalNames');
   for(const p of winners)names.append(identity(p));
-  const result=useDiff?signed(winners[0].diff)+' puntos':rankLabel(winners[0].rank);
+  const result=sc2?signed(winners[0].diff)+' LP · '+rankLabel(winners[0].rank):useDiff?signed(winners[0].diff)+' puntos':rankLabel(winners[0].rank);
   const copy=box('finalCopy',el('small',(preview?'Simulación · ':'')+code(current)+' · '+(winners.length>1?'Primer puesto compartido':'Campeón de la edición')),names,
     el('div',result+' · '+games.length+' participaciones'));
   const replay=action('↻ Repetir',()=>{
@@ -392,9 +394,7 @@ function draw(){
   $('#board').classList.toggle('cardBoard',!analytics);
   const labels=analytics?['#','Jugador',...Object.keys(groups[category])]:
     ['#','Jugador','Rango','V / D','Winrate','Últimas 5','Campeones'];
-  const showScore=!globalPage&&!analytics&&!demo&&current.rankingFormat==='points';
-  if(useDiff&&!analytics)labels.splice(2,1,'Puntuación','Rango actual');
-  if(showScore) labels.splice(3,0,'Progresión');
+  if(useDiff&&!analytics)labels.splice(2,1,'Puntuación',rankCaption);
   if(globalPage) labels[2]='Mejor cierre';
   const header=el('tr');
   labels.forEach(label=>header.append(el('th',label)));
@@ -416,7 +416,6 @@ function draw(){
     }
     if(useDiff)cell(diffBadge(p));
     cell(rankCell(p.rank),globalPage&&p.rank?el('div',short(p.rank.edition),'hint'):'');
-    if(showScore)cell((p.rank?.score>0?'+':'')+format(p.rank?.score));
     const wins=el('b',p.w),losses=el('b',p.l);
     wins.style.color='var(--win)'; losses.style.color='var(--loss)';
     cell(wins,' / ',losses);
@@ -425,7 +424,7 @@ function draw(){
     rate.append(bar,p.percent);cell(rate);
     cell(recentForm(p));cell(picks(p));
     // Mismas celdas en ambas vistas: no duplicamos ni el contenido ni los botones.
-    const areas=['place','player',...(useDiff?['score']:[]),'rank',...(showScore?['score']:[]),'balance','rate','recent','pool'];
+    const areas=['place','player',...(useDiff?['score']:[]),'rank','balance','rate','recent','pool'];
     [...row.cells].forEach((td,i)=>{td.dataset.area=areas[i];td.dataset.label=labels[i];});
   }
   if(analytics)sortableStats(header,rows);
@@ -551,13 +550,16 @@ function profile(p,selected='Resumen',direction=0){
       score.open=true;
       score.append(el('summary','Rango inicial y cálculo de puntos'),
         box('diffLine','Rango inicial',p.initial?rankCell(p.initial):'Pendiente'),
-        box('diffLine','Rango actual',p.rank?rankCell(p.rank):'Pendiente'));
-      if(p.base!=null){
+        box('diffLine',rankCaption,p.rank?rankCell(p.rank):'Pendiente'));
+      if(sc2){
+        const label=p.diff==null?'Diferencia pendiente':'Diferencia de LP · '+p.now+' − '+p.previous;
+        score.append(box('diffLine',label,diffBadge(p)));
+      }else if(p.base!=null){
         score.append(box('diffLine','Base ajustada',el('b',p.previous+' − '+current.adjustment+' = '+p.base)));
         if(p.diff!=null)score.append(box('diffLine',p.now+' − ('+p.base+')',diffBadge(p)));
         else score.append(box('diffLine','Salida desde Hierro IV · 0 LP',el('b',signed(-p.base))));
       }
-      block.append(score);
+      if(sc2)block.prepend(score);else block.append(score);
     }
     block.append(el('p','Cuentas · '+[...p.accounts].join(' · '),'hint'));
     if(coverage.length)block.append(el('p','Cobertura parcial · '+coverage.join(' · '),'hint'));
@@ -749,6 +751,11 @@ function historyCompare(){
     const card=box('editionCard',link,el('small',edition.status==='closed'?'Finalizado':'Provisional · fuera del acumulado'));
     wrap.append(card);
     if(!set?.games.length){card.append(el('p',!set&&edition.status!=='closed'?'Consultando datos…':'Sin partidas disponibles'));continue;}
+    if(!demo&&edition.status==='closed'&&!set.rankError){
+      const champions=championsOf(roster([set]),true);
+      if(champions.length)card.append(el('p','Primer puesto · '+champions.map(p=>p.name).join(' / ')+
+        (edition.id==='c2'?' · '+signed(champions[0].diff)+' LP':'')));
+    }
     const s=stats(set.games),picks=byChampion(set.games);
     const bar=el('i');
     bar.style.width=s.games/max*100+'%';
@@ -986,7 +993,7 @@ function render(){
     if(main&&useDiff){
       const info=el('details','','scoreRule');
       info.append(el('summary','¿Cómo se calcula la puntuación?'),
-        el('p','Puntuación = LP actuales − (LP de la temporada anterior − '+current.adjustment+'). Gana quien tenga más puntos. Los empates comparten puesto.'),
+        el('p',sc2?'Puntuación = LP finales − LP iniciales. Cada división equivale a 100 LP. Gana quien más LP gana durante el torneo. Los empates comparten puesto.':'Puntuación = LP actuales − (LP de la temporada anterior − '+current.adjustment+'). Gana quien tenga más puntos. Los empates comparten puesto.'),
         el('p','Abre la ficha de un jugador para ver su cálculo. El guion indica que falta algún rango.'));
       content.append(info);
       if(demo&&standings.some(p=>Number(p.place)>1))

@@ -66,13 +66,18 @@ export function finalTable(text,edition,identify){
     const get=label=>row[h.indexOf(label)]??'';
     if(!get('Summ Name'))break;
     const a=identify({Player:get('Player')});
-    const [tier,division]=get(points?'ELO actual':'ELO').toUpperCase().split(/\s+/);
-    const level=tiers.indexOf(tier),div=level>=7?0:['IV','III','II','I'].indexOf(division);
-    const lp=get(points?'LP actual':'LP'),score=get('Puntuación');
-    if(!a||result.has(a.playerId)||level<0||div<0||!/^\d+$/.test(lp)||
-       !/^\d+$/.test(get('Games')))throw Error('Ranking incompleto');
-    result.set(a.playerId,{level,div,lp:Number(lp),edition:edition.id,officialGames:Number(get('Games')),
-      score:points&&/^-?\d+$/.test(score)?Number(score):null});
+    const readRank=(tierKey,lpKey)=>{
+      const [tier,division]=get(tierKey).toUpperCase().split(/\s+/);
+      const level=tiers.indexOf(tier),div=level>=7?0:['IV','III','II','I'].indexOf(division);
+      const lp=get(lpKey);
+      if(level<0||div<0||!/^\d+$/.test(lp))return null;
+      return {level,div,lp:Number(lp)};
+    };
+    const final=points?readRank('ELO actual','LP actual'):readRank('ELO','LP');
+    if(!a||result.has(a.playerId)||!final||!/^\d+$/.test(get('Games')))throw Error('Ranking incompleto');
+    // La columna de puntuación de la hoja es opcional. Se calcula desde los dos rangos.
+    result.set(a.playerId,{...final,edition:edition.id,officialGames:Number(get('Games')),
+      initial:points?readRank('ELO inicial','LP inicial'):null});
   }
   if(result.size!==new Set(edition.accounts.map(a=>a.playerId)).size)throw Error('Faltan clasificados');
   return result;

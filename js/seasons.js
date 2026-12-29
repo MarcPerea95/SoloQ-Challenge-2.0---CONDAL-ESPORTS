@@ -130,13 +130,14 @@ export function roster(sets,globalPage=false){
   }
   if(useDiff){
     for(const p of list){
-      p.initial=edition.initialRanks?.[p.id]??null;
+      // En SC2 el punto de partida pertenece al propio registro de cierre.
+      p.initial=p.rank?.initial??edition.initialRanks?.[p.id]??null;
       // Usar la salida acordada solo antes de jugar y con una carga válida.
       // Si ya hay partidas, una captura pendiente no equivale a Hierro IV.
-      if(p.initial&&!p.rank&&!p.games&&edition.status==='active'&&sets[0].rankError===false&&!sets[0].issues.length){
+      if(edition.id==='c3'&&p.initial&&!p.rank&&!p.games&&edition.status==='active'&&sets[0].rankError===false&&!sets[0].issues.length){
         p.rank={level:0,div:0,lp:0,starting:true};
       }
-      Object.assign(p,differential(p.initial,p.rank,edition.adjustment));
+      Object.assign(p,differential(p.initial,p.rank,edition.id==='c3'?edition.adjustment:0));
     }
   }
   // Sin los dos rangos no hay puntuación. Un diferencial nulo no equivale a cero.

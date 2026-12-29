@@ -8,19 +8,19 @@ const names={a:'Ana',b:'Bea'};
 const edition={id:'c2',rankingFormat:'points',minSeconds:180,events:'mock',
   accounts:['a','b'].map(id=>({accountId:id,playerId:id,aliases:[names[id]]}))};
 const lookup=registry(edition,names);
-test('SC2 ordena por rango de cierre aunque la progresión sea menor',()=>{
-  const text=[',,,,,,,',',Summ Name,Player,ELO actual,LP actual,Games,Puntuación,Player',
-    ',A#1,Ana,SILVER II,58,47,211,Bea',',B#2,Bea,DIAMOND III,44,28,-51,Ana',',,,,,,,'].join('\n');
+test('SC2 recalcula el diferencial aunque la puntuación guardada sea errónea',()=>{
+  const text=['Summ Name,Player,ELO inicial,LP inicial,ELO actual,LP actual,Games,Puntuación,Player',
+    'A#1,Ana,SILVER IV,47,SILVER II,58,47,-50,Bea','B#2,Bea,EMERALD I,75,DIAMOND III,44,28,999,Ana'].join('\n');
   const ranks=finalTable(text,edition,lookup);
   const sets=[{edition,ranks,names,games:[]}];
-  assert.equal(roster(sets)[0].name,'Bea');
-  assert.equal(ranks.get('b').score,-51);
+  assert.deepEqual(roster(sets).map(p=>[p.name,p.diff]),[['Ana',211],['Bea',169]]);
+  assert.equal(roster(sets,true)[0].name,'Bea');
 });
 test('Cierre por liga con cabeceras repetidas',()=>{
-  const e={...edition,rankingFormat:'tier'};
+  const e={...edition,id:'c1',rankingFormat:'tier'};
   const ranks=finalTable('Summ Name,Player,ELO,LP,Games,Player\nA,Ana,PLATINUM II,25,95,Bea\nB,Bea,GOLD I,50,5,Ana',e,lookup);
   assert.equal(ranks.get('a').lp,25);
-  assert.equal(ranks.get('a').score,null);
+  assert.equal(ranks.get('a').initial,null);
 });
 test('Solo cuentan partidas de al menos tres minutos y sus eventos',async t=>{
   const row={Date:'31/10/2026',Result:'TRUE',Player:'Ana'};
@@ -36,13 +36,12 @@ test('Solo cuentan partidas de al menos tres minutos y sus eventos',async t=>{
   assert.equal(events[0].ms,135000);
 });
 
-test('SC2 desempata por división y LP e ignora la progresión incluso en empates',()=>{
-  const rank=(div,lp,score)=>({level:2,div,lp,score});
-  function order(a,b){
-    const ranks=new Map([['a',a],['b',b]]);
-    return roster([{edition,ranks,names,games:[]}]);
-  }
-  assert.equal(order(rank(2,58,211),rank(2,62,-51))[0].id,'b');
-  assert.equal(order(rank(1,99,211),rank(2,0,-51))[0].id,'b');
-  assert.deepEqual(order(rank(2,58,211),rank(2,58,-51)).map(p=>p.place),['01','01']);
+test('SC2 comparte puesto a igualdad de ganancia y excluye puntuaciones incompletas',()=>{
+  const text=['Summ Name,Player,ELO inicial,LP inicial,ELO actual,LP actual,Games',
+    'A,Ana,SILVER IV,47,SILVER II,58,47','B,Bea,GOLD IV,0,GOLD II,11,28'].join('\n');
+  const ranks=finalTable(text,edition,lookup);
+  const sets=[{edition,ranks,names,games:[]}];
+  assert.deepEqual(roster(sets).map(p=>p.place),['01','01']);
+  ranks.get('b').initial=null;
+  assert.equal(roster(sets)[1].place,'—');
 });

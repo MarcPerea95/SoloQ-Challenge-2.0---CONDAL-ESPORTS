@@ -18,10 +18,11 @@ test('Cada división suma 100, incluida la transición entre ligas',()=>{
   assert.equal(differential(gold,{level:2,div:1,lp:45},400).diff,0);
   assert.equal(differential(gold,gold,400).diff,400);
 });
-test('Solo en SC3 el diferencial prima sobre el rango actual',()=>{
+test('Solo SC3 tiene ajuste. SC1 e histórico conservan el orden por rango',()=>{
   const sc=sample('c3');
   assert.deepEqual(roster([sc]).map(p=>p.diff),[-945,-1020]);
-  for(const id of ['c1','c2'])assert.equal(roster([sample(id)])[0].id,'b');
+  assert.equal(roster([sample('c1')])[0].id,'b');
+  assert.deepEqual(roster([sample('c2')]).map(p=>p.diff),[-1345,-1420]);
   assert.equal(roster([sc],true)[0].id,'b');
   assert.equal(roster([sc,sample('c2')])[0].id,'b');
 });

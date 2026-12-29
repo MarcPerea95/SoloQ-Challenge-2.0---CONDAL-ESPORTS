@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 3.1.1c · 29 de diciembre de 2026**
+**Versión 3.1.1d · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -38,7 +38,7 @@ En la [demo local](http://localhost:8000/?demo), pulsa **Simular adelantamiento*
 
 Pulsa el nombre de un jugador o una tarjeta del podio. Las flechas inferiores recorren la clasificación y mantienen la pestaña activa. **Comparar jugadores** abre la comparativa con el jugador de la ficha seleccionado. Pulsa Esc o **Cerrar** para volver.
 
-- **Resumen** muestra hasta diez resultados de izquierda a derecha, con el más reciente al final. Pulsa uno para localizar la partida. Los tres campeones más jugados dan acceso a la lista completa. En SC3 se incluye el desglose de puntuación y el rango inicial.
+- **Resumen** muestra hasta diez resultados de izquierda a derecha, con el más reciente al final. Pulsa uno para localizar la partida. Los tres campeones más jugados dan acceso a la lista completa. En SC2 y SC3 se incluye el desglose de puntuación y el rango inicial.
 - **Estadísticas** permite consultar totales, cifras por partida o por minuto sin modificar los filtros de la página principal. Si faltan valores de una métrica en alguna partida, esa métrica figura como N/D.
 - **Campeones** detalla partidas, victorias, derrotas, winrate, KDA y daño por minuto.
 - **Últimas 10** empieza por la partida más reciente. En el histórico se identifica la edición de cada partida.
@@ -48,7 +48,7 @@ Pulsa el nombre de un jugador o una tarjeta del podio. Las flechas inferiores re
 | Edición | Partidas | Clasificación | Eventos del mapa |
 | --- | --- | --- | --- |
 | SC1 · cerrada | CSV local | Rango y LP de cierre | Pendientes |
-| SC2 · cerrada | CSV local | Rango y LP de cierre | CSV local |
+| SC2 · cerrada | CSV local | Diferencia de LP entre inicio y cierre | CSV local |
 | SC3 · 7–31 de enero de 2027 | Google Sheets configurado | Faltan rangos iniciales y fuente de rangos actuales | Google Sheets configurado |
 
 La edición activa es la portada incluso antes del inicio. Los datos de prueba anteriores al torneo quedan fuera de su intervalo. Para comprobar la interfaz antes de que haya resultados, usa **Ver demo**.
@@ -87,7 +87,23 @@ El registro `owners` de [js/config.js](js/config.js) vincula 18 cuentas confirma
 
 El ranking del SC2 conserva a Juanjo como `Overhaul#BRO` con cero partidas. El nombre se muestra en esa edición y queda fuera de las cuentas confirmadas del histórico hasta verificar su PUUID.
 
-### Puntuación exclusiva del SC3
+### SC2 · Ganancia neta de LP
+
+Cada división equivale a 100 LP. El panel calcula la puntuación a partir de las columnas de rango y LP iniciales y finales de `data/archive/sc2-ranking.csv`. El valor se calcula aunque falte la columna Puntuación. No hay ajuste de temporada. Los empates comparten puesto y una base desconocida deja la puntuación pendiente.
+
+| Puesto | Jugador | LP iniciales equivalentes | LP finales equivalentes | Puntuación |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Iker | 847 | 1058 | +211 |
+| 2 | Laion | 2375 | 2544 | +169 |
+| 3 | Dügün | 2033 | 2182 | +149 |
+| 4 | Maki | 1778 | 1876 | +98 |
+| 5 | Sito | 2028 | 2122 | +94 |
+| 6 | Juanjo | 1044 | 1044 | 0 |
+| 7 | Marc | 1113 | 1062 | −51 |
+
+La ficha muestra ambas ligas, divisiones y LP. El campeón figura en la presentación final y en Comparar ediciones. El histórico mantiene el mejor rango de cierre y los premios estadísticos dependen de las partidas.
+
+### SC3 · Puntuación con ajuste de temporada
 
 ```text
 Base = elo de la temporada anterior − 400
@@ -96,7 +112,7 @@ Puntuación = elo actual − base
 
 Cada división suma 100 puntos desde Hierro IV. A partir de Maestro se usan 2800 puntos más los LP. Oro III con 45 LP equivale a 1345 puntos. Al descontar 400, la base queda en 945. Si el jugador empieza en Hierro IV con 0 LP, su puntuación es **−945**.
 
-Gana la puntuación más alta. Los empates comparten puesto. El rango inicial se consulta en la ficha. Un guion indica que aún falta información para puntuar. SC1 y SC2 conservan su propio criterio de cierre.
+Gana la puntuación más alta. Los empates comparten puesto. El rango inicial se consulta en la ficha. Un guion indica que aún falta información para puntuar. SC1 se ordena por rango de cierre. El ajuste de 400 LP solo se aplica en SC3.
 
 ### Preparar el SC3
 
@@ -207,13 +223,19 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1c cuenta con 37 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1d cuenta con 38 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ### Encuadre del banner de perfil
 
 En `dashboard.css`, cada regla de tipo `dialog .cover>img[title="Sett"]` indica la posición de la cara en la imagen original. Las variables `--fx` y `--fy` son fracciones entre 0 y 1 medidas desde la izquierda y desde arriba. Por ejemplo, si el centro de la cara está al 60 % del ancho y al 15 % de la altura, usa `--fx:.60;--fy:.15`. Para añadir otro campeón, copia una regla y sustituye el nombre por su identificador de Data Dragon. Los demás usan un encuadre general que prioriza la zona superior.
 
 ## Historial de cambios
+
+### 3.1.1d
+
+- Corregido el criterio del SC2 en la clasificación, el podio, la ficha y la ceremonia. Iker gana con +211 LP.
+- Añadido el primer puesto en la comparativa de ediciones cerradas.
+- Verificados los siete diferenciales, los empates y el tratamiento de datos incompletos.
 
 ### 3.1.1c
 

@@ -16,7 +16,7 @@ test('SC1 y SC2 funcionan con los CSV incluidos, sin Google Sheets',async t=>{
   for(const s of sets){
     assert.equal(s.ranks.size,7);
     assert.equal(s.issues.length,0);
-    assert.equal(roster([s])[0].name,'Laion');
+    assert.equal(roster([s])[0].name,s.edition.id==='c1'?'Laion':'Iker');
   }
   // Secuencias de izquierda a derecha, con la última partida al final.
   const form=set=>Object.fromEntries(roster([set]).map(p=>[p.id,p.recent.join('')]));
@@ -76,4 +76,17 @@ test('Los iconos siguen al jugador en cada edición y en el histórico',async t=
       assert.equal(p.icon,icons.get(p.id));
     }
   }
+});
+
+test('SC2 real conserva el podio, los siete diferenciales y el jugador sin partidas',async t=>{
+  t.mock.method(globalThis,'fetch',async url=>new Response(await readFile(new URL(url))));
+  const sc2=await dataset(archive.find(e=>e.id==='c2'));
+  const list=roster([sc2]);
+  assert.deepEqual(list.map(p=>[p.id,p.previous,p.now,p.diff]),[
+    ['iker',847,1058,211],['laion',2375,2544,169],['dugun',2033,2182,149],
+    ['maki',1778,1876,98],['sito',2028,2122,94],['juanjo',1044,1044,0],['marc',1113,1062,-51]
+  ]);
+  assert.equal(list[5].games,0);
+  const {championsOf}=await import('../js/highlights.js');
+  assert.deepEqual(championsOf(list,true).map(p=>p.id),['iker']);
 });
