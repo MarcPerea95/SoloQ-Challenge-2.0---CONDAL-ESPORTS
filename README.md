@@ -1,9 +1,15 @@
-# Condal Esports · SoloQ Challenge 3.2.0
+# Condal Esports · SoloQ Challenge 3.2.1
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+
+## Actualización 3.2.1 · Participación en SC2
+
+En el Challenge 2, quien figura con cero partidas tanto en DATA como en Ranking aparece al final sin puesto (—). El diferencial de 0 LP se conserva como dato. Marc ocupa la sexta posición con −51 LP y Juanjo queda sin clasificar. El podio, SC1, SC3 y los acumulados globales se mantienen.
+
+Para actualizar desde 3.2.0 sustituye únicamente `js/seasons.js`, `js/highlights.js`, `tests/local-archive.test.js` y `README.md`. Las instrucciones de migración desde 3.1.3a solo corresponden al paquete completo.
 
 ## Cómo instalar y probar
 

@@ -13,7 +13,8 @@ export function series(games, key) {
 
 // El orden y los empates pertenecen al motor de clasificación. El reloj no proclama ganadores.
 export function championsOf(players, closed) {
-  if (!closed || !players.length || players.some((p) => p.place === '—')) return [];
+  // Una ausencia confirmada no bloquea la proclamación. Un resultado pendiente sí.
+  if (!closed || players.some((p) => p.place === '—' && !p.didNotPlay)) return [];
   return players.filter((p) => Number(p.place) === 1);
 }
 

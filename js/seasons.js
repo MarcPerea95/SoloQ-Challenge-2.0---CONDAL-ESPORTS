@@ -64,6 +64,8 @@ export function roster(sets, globalPage = false) {
     const s = stats(p.gamesList),
       picks = byChampion(p.gamesList);
     Object.assign(p, s, {
+      // SC2 conserva el diferencial de quien no participó, pero no le asigna puesto.
+      didNotPlay: edition?.id === 'c2' && s.games === 0 && p.rank?.officialGames === 0,
       w: s.wins,
       l: s.losses,
       picks,
@@ -93,7 +95,10 @@ export function roster(sets, globalPage = false) {
     }
   }
   // Sin los dos rangos no hay puntuación. Un diferencial nulo no equivale a cero.
-  const eligible = (p) => (useDiff ? p.diff != null : !!p.rank);
+  const eligible = (p) => {
+    if (p.didNotPlay) return false;
+    return useDiff ? p.diff != null : !!p.rank;
+  };
   const order = (a, b) => (useDiff ? b.diff - a.diff : compare(a.rank, b.rank));
   list.sort((a, b) =>
     eligible(a) && eligible(b) ? order(a, b) : Number(eligible(b)) - Number(eligible(a))

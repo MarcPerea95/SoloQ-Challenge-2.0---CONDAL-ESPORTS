@@ -119,11 +119,12 @@ test('SC2 real conserva el podio, los siete diferenciales y el jugador sin parti
       ['dugun', 2033, 2182, 149],
       ['maki', 1778, 1876, 98],
       ['sito', 2028, 2122, 94],
-      ['juanjo', 1044, 1044, 0],
       ['marc', 1113, 1062, -51],
+      ['juanjo', 1044, 1044, 0],
     ]
   );
-  assert.equal(list[5].games, 0);
+  assert.equal(list[6].games, 0);
+  assert.deepEqual(list.map((p) => p.place), ['01', '02', '03', '04', '05', '06', '—']);
   const { championsOf } = await import('../js/highlights.js');
   assert.deepEqual(
     championsOf(list, true).map((p) => p.id),
