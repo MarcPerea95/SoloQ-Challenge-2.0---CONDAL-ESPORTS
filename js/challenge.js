@@ -10,13 +10,6 @@ import {matchOrder,sections,home,editions,short,demo,dataset,roster,byChampion,o
 import {historyURL,phase,readHistory,totals,historyPicks,applyHistory} from './history.js?v=3.1.2a';
 
 let aggregate=null,lastRead=0,lastSignature='';
-function historyHeader(){
-  const state=phase(current);
-  $('.date').replaceChildren(editions.map(code).join(' + '),
-    el('span',code(current)+' · '+state,'historyPhase'+(state==='En curso'?' live':'')));
-}
-
-
 const $=q=>document.querySelector(q);
 const params=new URLSearchParams(location.search);
 const globalPage=document.body.hasAttribute('data-global');
@@ -791,7 +784,7 @@ function trophies(selected=''){
     .filter(r=>r.n).sort((a,b)=>b.n-a.n);
   // Los reconocimientos compartidos valen uno para cada ganador. No hay desempate.
   const leaders=counts.filter(r=>r.n===counts[0].n);
-  const scope=edition?'SoloQ '+edition.edition.name:globalPage?'Histórico · '+(scopes.map(s=>code(s.edition)).join(' + ')||'Ediciones cerradas'):
+  const scope=edition?'SoloQ '+edition.edition.name:globalPage?'Histórico global':
     code(current)+(current.status==='closed'?' · Resultados finales':' · Provisional');
   const banner=box('hallBanner'),titles=box('hallTitle',el('small',scope),el('h2',globalPage?'Trofeos y logros':'Salón de la Fama'),
     el('div',assigned+' de '+prizes.length+' trofeos adjudicados'));
@@ -1076,6 +1069,19 @@ async function combatMap(){
 }
 
 const routes=sections(globalPage);
+const weeklyEnabled=!globalPage&&current.id==='c3';
+if(weeklyEnabled)routes.semanal='Progresión Semanal';
+async function weeklyView(){
+  const target=box('weeklyTarget');
+  content.append(target);
+  try{
+    // El resto de pestañas no descarga el gráfico ni solicita Rankings.
+    const {mountWeekly}=await import('./weekly.js?v=3.1.3');
+    if(target.isConnected)mountWeekly(target,demo);
+  }catch{
+    if(target.isConnected)target.append(el('p','No se pudo cargar la vista semanal. Recarga la página.','hint'));
+  }
+}
 const defaultRoute=Object.keys(routes)[0];
 const activeRoute=()=>Object.hasOwn(routes,location.hash.slice(1))?location.hash.slice(1):defaultRoute;
 function go(route){
@@ -1086,7 +1092,7 @@ function editionURL(e){
   const u=new URL('index.html',location.href);
   u.searchParams.set('sc',e.id);
   if(params.has('demo'))u.searchParams.set('demo','1');
-  if(!globalPage)u.hash=activeRoute();
+  if(!globalPage&&(activeRoute()!=='semanal'||e.id==='c3'))u.hash=activeRoute();
   return u.href;
 }
 let lastRoute;
@@ -1097,6 +1103,7 @@ function render(){
     requestAnimationFrame(()=>{if(activeRoute()===route)present();});
   }
   lastRoute=route;
+  if(route==='semanal'&&content.querySelector('.weeklyTarget'))return;
   content.replaceChildren();
   for(const a of document.querySelectorAll('nav a')){
     if(a.hash==='#'+route)a.setAttribute('aria-current','page');
@@ -1106,6 +1113,7 @@ function render(){
   $('#compact').hidden=!main||!$('#podium').children.length;
   $('#podium').hidden=!main||compact||!$('#podium').children.length;
   $('#board').hidden=true;
+  if(weeklyEnabled&&route==='semanal')return weeklyView();
   if(route==='ediciones')return historyCompare();
   if(globalPage&&route==='fama')return content.append(hallPodiums(hallCup()));
   if(route==='trofeos')return trophies();
@@ -1235,7 +1243,7 @@ function navigate(){
   $('.title').after(strip);
   setupEffects(strip);
   const button=$('#choose'),menu=$('#choices');
-  button.textContent=(globalPage?'Ediciones':code(current))+' ▾';
+  button.textContent=(globalPage?'Ediciones':'SoloQ '+current.name)+' ▾';
   function toggle(open){
     menu.hidden=!open;button.setAttribute('aria-expanded',String(open));
   }
@@ -1263,7 +1271,7 @@ function navigate(){
     }
     render();
   });
-  if(globalPage){$('.countdown').hidden=true;historyHeader();return;}
+  if(globalPage)return;
   const number=editions.indexOf(current)+1;
   $('h1').replaceChildren('SoloQ Challenge ',el('em',['I','II','III'][number-1]??number));
   document.title='Condal Esports · '+current.name;
@@ -1408,7 +1416,6 @@ async function refreshBoard(){
   }
   $('#status').textContent=demo?'Modo demo':errors.length?'Revisar datos':aggregate?'Sheets · '+new Date(lastRead).toLocaleTimeString('es-ES'):scope.every(e=>e.status==='closed')?'Archivo local':'Actualizado '+new Date().toLocaleTimeString('es-ES');
   $('#notice').textContent=errors.join(' / ');
-  if(globalPage)historyHeader();
   if(live){
     // No reiniciar filtros, paginación ni comparativas si la hoja no ha cambiado.
     const signature=JSON.stringify([phase(current),aggregate,sets.map(s=>[s.edition.id,
@@ -1471,6 +1478,7 @@ for(let i=0;i<12;i++){
 document.body.prepend(atmosphere);
 navigate();
 $('#status').textContent='Cargando…';
+if(weeklyEnabled&&activeRoute()==='semanal')render();
 refreshBoard();
 if(!demo&&globalPage){
   let state=phase(current),lastAttempt=Date.now(),pending=false;
@@ -1478,7 +1486,6 @@ if(!demo&&globalPage){
     const now=Date.now(),next=phase(current,now);
     if(next!==state){
       state=next;
-      historyHeader();
       pending=true;
     }
     const interval=state==='En curso'?60000:refreshMs;

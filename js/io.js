@@ -1,6 +1,6 @@
 import {normalize,registry,ranks} from './core.js';
 
-function matrix(text) {
+export function matrix(text) {
   const rows=[];
   let row=[], field='', quoted=false;
   for(let i=0;i<text.length;i++) {

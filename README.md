@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 3.1.2a · 29 de diciembre de 2026**
+**Versión 3.1.3 · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -20,6 +20,8 @@ Abre [la web local](http://localhost:8000/) y mantén la terminal abierta. Para 
 | Edición activa o más reciente | `index.html` |
 | SC1 y SC2 | `index.html?sc=c1` y `index.html?sc=c2` |
 | Histórico global | `archive.html` |
+| Progresión semanal · SoloQ Challenge 3 | `index.html?sc=c3#semanal` |
+| Progresión semanal · Demo | `index.html?sc=c3&demo=1#semanal` |
 | Demostración con datos ficticios | `index.html?demo` |
 
 En la [demo local](http://localhost:8000/?demo), pulsa **Simular adelantamiento** en Clasificación o **Reproducir** en Mapa de combate. La simulación no escribe en Google Sheets ni cambia los resultados oficiales. Usa **Salir de la demo** para volver a los datos reales.
@@ -127,6 +129,16 @@ La extracción de Riot se realiza fuera de esta web. Publica únicamente los dat
 
 En el Challenge individual, la actualización automática se programa cada cinco minutos en las vistas compatibles, con la pestaña visible y la ficha cerrada. Los adelantamientos comparan lecturas válidas de la misma sesión con los mismos jugadores clasificados. Recargar la página reinicia esa comparación.
 
+### Progresión semanal · SoloQ Challenge 3
+
+La pestaña [Progresión Semanal](index.html?sc=c3#semanal) compara cuatro semanas. Usa [Ver demo](index.html?sc=c3&demo=1#semanal) para probar la simulación con los nueve nombres y estadísticas ficticias. Los resultados de la simulación semanal son independientes del resto de la demo.
+
+- Cambia de **Valor** a **Posición** para seguir el ranking de la métrica elegida. El primer puesto aparece arriba. Los empates comparten puesto y la variación compara semanas consecutivas. La clasificación oficial por diferencial de LP sigue en Clasificación.
+- Pulsa nombres para elegir jugadores, **Mostrar todos** para ver los nueve y **Restaurar selección** para volver al grupo anterior. Pulsa una etiqueta para destacar su línea y vuelve a pulsarla para quitar el resaltado.
+- En la vista oficial se consulta Rankings (gid 1081980457) cada minuto mientras la pestaña está visible y solo desde el inicio del torneo. La semana más reciente con actividad se selecciona automáticamente hasta que elijas otra.
+- Mantén los bloques `# | Player | Week 1 | Week 2 | Week 3 | Week 4` y la columna final identificada por `Games`, `Dmg/min`, `Kills`, `CS/min`, `Gold/min` o `Vision score`. La columna final identifica la estadística y su total no se usa como resultado semanal. La hoja define los cortes de semana y debe excluir las pruebas y las partidas fuera del torneo.
+- Sin partidas, la semana queda sin clasificar. Los ceros con partidas cuentan. Una interrupción de red conserva los últimos datos visibles y se reintenta al minuto.
+
 ### Cierre e histórico
 
 El SC3 admite partidas iniciadas desde el 7 de enero de 2027 a las 00:00 hasta antes del 1 de febrero a las 00:00, hora peninsular española. Una partida iniciada el 31 de enero a las 23:59 cuenta aunque termine después. Se excluyen partidas de menos de 180 segundos.
@@ -232,13 +244,24 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.2a cuenta con 45 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.3 cuenta con 50 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ### Encuadre del banner de perfil
 
 En `dashboard.css`, cada regla de tipo `dialog .cover>img[title="Sett"]` indica la posición de la cara en la imagen original. Las variables `--fx` y `--fy` son fracciones entre 0 y 1 medidas desde la izquierda y desde arriba. Por ejemplo, si el centro de la cara está al 60 % del ancho y al 15 % de la altura, usa `--fx:.60;--fy:.15`. Para añadir otro campeón, copia una regla y sustituye el nombre por su identificador de Data Dragon. Los demás usan un encuadre general que prioriza la zona superior.
 
 ## Historial de cambios
+
+### 3.1.3
+
+- Progresión Semanal integrada solo en SoloQ Challenge 3, con gráfico SVG, clasificación y filtros por jugador y semana.
+- Para actualizar desde 3.1.2b copia `index.html`, `dashboard.css`, `weekly.css`, `js/challenge.js`, `js/io.js`, `js/weekly.js`, `js/weekly-data.js`, `tests/weekly.test.js` y `README.md`. Respeta las carpetas del ZIP.
+
+### 3.1.2b
+
+- La cabecera del Histórico muestra únicamente «Histórico global». El botón de cada edición muestra su nombre completo. Se conserva «Ediciones» para el selector del Histórico.
+- La actualización automática y el calendario del torneo se mantienen. La propuesta de progresión semanal se evalúa por separado.
+- Para actualizar desde 3.1.2a, sustituye `index.html`, `archive.html`, `dashboard.css`, `js/challenge.js` y `README.md`.
 
 ### 3.1.2a
 
