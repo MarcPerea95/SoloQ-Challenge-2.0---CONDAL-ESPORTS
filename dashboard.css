@@ -7,7 +7,8 @@
 #choices small{font-size:9px}
 #choices a[aria-current],#choices a:hover{color:var(--gold);background:var(--bg)}
 #archive{font:700 18px 'Barlow Condensed';text-transform:uppercase;letter-spacing:.6px}
-.tools nav{gap:clamp(12px,2vw,33px);min-width:0}
+/* El subrayado de las pestañas no debe activar una barra vertical. */
+.tools nav{gap:clamp(12px,2vw,33px);min-width:0;overflow-x:auto;overflow-y:hidden}
 nav a,.tab{font:700 18px 'Barlow Condensed',Arial;text-decoration:none;text-transform:uppercase;letter-spacing:.55px;color:var(--muted);padding:17px 0;border-bottom:2px solid transparent}
 nav a[aria-current],nav a:hover,.tab[aria-pressed=true],.tab:hover{color:var(--gold);border-color:var(--gold)}
 #notice:not(:empty),.hint,.empty{color:var(--muted);font:13px/1.6 Inter,Arial}
