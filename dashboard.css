@@ -807,8 +807,6 @@ body{isolation:isolate}
 .legacyRunner .id img{width:32px;height:32px}
 .legacyHall .id:is(:hover,:focus-visible){color:var(--gold)}
 .legacyGold .id:is(:hover,:focus-visible){color:#ffe2a2}
-.legacyHall+.hallBanner{min-height:130px;padding:20px 4%}
-.legacyHall+.hallBanner h2{font-size:clamp(30px,3vw,44px)}
 @media(max-width:850px){
   .legacyGrid{grid-template-columns:100%;gap:16px}
   .legacyGold{min-height:clamp(190px,42vw,282px)}
@@ -829,5 +827,91 @@ body{isolation:isolate}
   .vivid .legacyGold>img{transition:transform var(--enter) var(--ease-out)}
   @media(hover:hover) and (pointer:fine){
     .vivid .legacyGold:hover>img{transform:scale(1.035);transform-origin:50% 20%}
+  }
+}
+
+/* El palmarés permanece legible sin depender del contraste de cada splash. */
+.legacySeason{border-bottom:1px solid var(--line);padding:0 5%}
+.legacyStats{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 0}
+.legacyStats>div{text-align:center}
+.legacyStats>div+div{border-left:1px solid var(--line)}
+.legacyStats small{display:block;font:700 10px Inter,Arial;text-transform:uppercase;letter-spacing:1px}
+.legacyStats b{display:block;font:700 24px 'Barlow Condensed',Arial;margin-top:3px}
+.legacySeason summary{cursor:pointer;color:var(--muted);padding:12px 0;font:600 13px Inter,Arial}
+.legacySeason summary:hover{color:var(--gold)}
+@media(max-width:540px){
+  .legacyStats small{font-size:9px;letter-spacing:.25px}
+  .legacyStats b{font-size:18px}
+  .legacyPick{font-size:9px;right:2%;padding:5px}
+  .legacyHead h2{font-size:30px}
+}
+@media(min-width:851px){
+  .legacyGrid{align-items:stretch}
+  .legacyEdition{display:flex;flex-direction:column}
+  .legacySeason{flex:1}
+}
+
+/* Las tarjetas comparten altura. El contorno se ilumina sin animar sombras. */
+.legacyGrid{gap:16px;align-items:stretch}
+.legacyEdition{position:relative;min-width:0;display:flex;flex-direction:column;border-color:var(--gold);box-shadow:0 12px 26px #02091344;background:linear-gradient(140deg,#eac17612,transparent 45%),var(--panel)}
+.legacyEdition::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 28px #ffd57740;opacity:0}
+.legacyEdition:focus-within::after{opacity:1}
+.legacyBar{padding:9px 14px;gap:4px}
+.legacyBar h3{font-size:clamp(19px,1.65vw,24px)}
+.legacyBar a{font-size:12px}
+.legacySeason{flex:1}
+.legacyPending{border-color:#5cacc4}
+.legacyPending .legacyBar{border-bottom:1px solid var(--line)}
+.legacyReserved{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:32px 18px;background:radial-gradient(ellipse at 50% 40%,#27bade26,transparent 64%),repeating-linear-gradient(45deg,transparent 0 22px,#6feaff09 22px 23px)}
+.legacyReserved small{margin:0;color:var(--ink);border:1px solid #5cacc4;padding:8px 12px;border-radius:3px}
+.legacyEmblem{width:min(65%,192px);color:#84dff4;margin:24px auto}
+.light .legacyEmblem{color:#106481}
+.legacyReserved h4{margin:0 0 10px;font:italic 800 32px/1 'Barlow Condensed',Arial;text-transform:uppercase}
+.legacyReserved b{font:600 14px Inter,Arial;color:var(--gold)}
+.legacyReserved p{max-width:30ch;color:var(--muted);font:13px/1.6 Inter,Arial;margin:16px 0 0}
+.legacyNumbers.legacyPeek{display:none}
+.legacyFocus{border-top:1px solid var(--line)}
+.legacyNumbers{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font:600 13px Inter,Arial;padding:12px 0}
+.legacyNumbers b{color:var(--gold)}
+.legacyFocus summary{color:var(--gold);padding:15px 0}
+@media(max-width:1059px){
+  .legacyGrid{grid-template-columns:1fr}
+  .legacyEmblem{width:125px}
+}
+@media(min-width:1060px){
+  .legacyGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .legacyGold{min-height:clamp(240px,21vw,310px)}
+  .legacyGold>img{left:8%;object-position:58% 10%}
+  .legacyCopy{align-self:flex-end;padding-bottom:44px}
+  .legacyGold::before{background:linear-gradient(90deg,#061321e0,transparent 85%),linear-gradient(0deg,#020b19e8,transparent 80%)}
+  .legacyGold .id{font-size:clamp(36px,3vw,48px)}
+  .legacyGold .id img{width:36px;height:36px}
+  .legacyRunner{gap:8px;padding:8px 3%}
+  .legacyRunner strong{font-size:17px}
+  .legacyStats small{font-size:9px;letter-spacing:.3px}
+  .legacyStats b{font-size:21px}
+}
+/* Solo tres columnas y solo con ratón. En táctil se usa el desplegable nativo. */
+@media(min-width:1060px) and (hover:hover) and (pointer:fine){
+  .legacyGrid:has(>.legacyEdition:first-child:is(:hover,:focus-within)){grid-template-columns:1.32fr .84fr .84fr}
+  .legacyGrid:has(>.legacyEdition:nth-child(2):is(:hover,:focus-within)){grid-template-columns:.84fr 1.32fr .84fr}
+  .legacyGrid:has(>.legacyEdition:nth-child(3):is(:hover,:focus-within)){grid-template-columns:.84fr .84fr 1.32fr}
+  .legacyEdition:hover::after{opacity:1}
+  
+  
+  .legacyBar h3{font-size:20px}
+  .legacyBar a{font-size:11px}
+  .legacyRunner .id{font-size:16px;padding:3px}
+  .legacyRunner .id img,.legacyMedal{width:26px;height:26px}
+  .legacyFocus{display:none}
+  .legacyEdition:is(:hover,:focus-within) .legacyPick{visibility:hidden}
+  .legacyEdition:is(:hover,:focus-within) .legacyPeek{display:flex;position:absolute;inset:auto 0 0;padding:12px 5%;background:#041424ed;color:white;border-top:1px solid #ffd57760}
+  .legacyPeek b{color:#ffdc8c}
+  @media(prefers-reduced-motion:no-preference){
+    .legacyEdition:is(:hover,:focus-within){transform:translateY(-4px)}
+    .legacyGrid{transition:grid-template-columns .36s cubic-bezier(.22,.75,.22,1)}
+    .legacyEdition:is(:hover,:focus-within) .legacyGold>img{transform:scale(1.05)}
+    .legacyEdition,.legacyGold>img{transition:transform .32s ease-out}
+    .legacyEdition::after{transition:opacity .28s}
   }
 }

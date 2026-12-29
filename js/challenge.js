@@ -6,7 +6,7 @@ import {stats} from './core.js';
 
 import {champions} from './catalog.js';
 import {countdown} from './timer.js';
-import {matchOrder,sections,home,editions,short,demo,dataset,roster,byChampion,official,awards,eventsFor} from './seasons.js';
+import {matchOrder,sections,home,editions,short,demo,dataset,roster,byChampion,official,awards,eventsFor} from './seasons.js?v=3.1.1h';
 
 const $=q=>document.querySelector(q);
 const params=new URLSearchParams(location.search);
@@ -671,26 +671,60 @@ function seal(path){
   return node;
 }
 // Cada medalla usa la clasificación de su edición. La ficha, en cambio, es la del histórico.
+// Las cifras se calculan sobre la misma edición que el podio.
+function winningSeason(p,hero){
+  const block=box('legacySeason');
+  const metrics=[['Partidas',p.games],['V / D',p.w+' / '+p.l],['Winrate',pct(p.wr)],['KDA',format(p.kda)]];
+  block.append(box('legacyStats',...metrics.map(([label,value])=>
+    box('',el('small',label),el('b',value)))));
+  const pick=p.picks[0];
+  if(pick){
+    const extra=el('details','','legacyFocus');
+    extra.append(el('summary','Rendimiento con '+pick.name),
+      box('legacyNumbers',el('b',pick.name),el('span',pick.wins+' V · '+pick.losses+' D'),
+        el('span',pct(pick.wr)),el('span','KDA '+format(pick.kda))));
+    const peek=extra.lastElementChild.cloneNode(true);
+    peek.classList.add('legacyPeek');
+    block.append(extra);
+    hero.append(peek);
+  }
+  return block;
+}
 function hallPodiums(cup){
   const tribute=el('section','','legacyHall');
-  const title=el('h2','Salón de la Fama');
+  const title=el('h2','Campeones y podios');
   title.id='legacyTitle';
   tribute.setAttribute('aria-labelledby',title.id);
   const grid=box('legacyGrid');
-  tribute.append(box('legacyHead',cup,box('',el('small','Campeones y podios'),title)),grid);
+  tribute.append(box('legacyHead',cup,box('',el('small','Salón de la Fama'),title)),grid);
   const profiles=new Map(standings.map(p=>[p.id,p]));
-  for(const set of official(sets).slice().reverse()){
-    const edition=set.edition;
-    const players=roster([set]);
-    // No proclamamos ganadores si falta una posición oficial. En caso de empate
-    // se incluyen todos los que compartan puesto, incluso si hay más de tres.
-    if(set.rankError||!championsOf(players,true).length)continue;
-    const diff=usesDifferential(edition);
+  // Reservar sitio en el diseño no incorpora la edición a los totales históricos.
+  const closed=new Map(official(sets).map(set=>[set.edition.id,set]));
+  const ordered=[...editions].sort((a,b)=>a.id.localeCompare(b.id,'es',{numeric:true}));
+  for(const edition of ordered){
+    const set=closed.get(edition.id);
     const card=el('section','','legacyEdition');
-    const link=el('a','Clasificación ↗');
+    const link=el('a',edition.status==='closed'?'Clasificación ↗':'Ver edición ↗');
     link.href=editionURL(edition);
-    link.setAttribute('aria-label','Clasificación de '+edition.name);
+    link.setAttribute('aria-label','Ver SoloQ '+edition.name);
     card.append(box('legacyBar',el('h3','SoloQ '+edition.name),link));
+    grid.append(card);
+    const players=set&&!set.rankError?roster([set]):[];
+    if(!championsOf(players,true).length){
+      card.classList.add('legacyPending');
+      const now=Date.now(),start=Date.parse(edition.start),end=Date.parse(edition.endExclusive);
+      const state=edition.status==='closed'?'Resultados pendientes':now<start?'Próxima edición':
+        now<end?'En competición':'Pendiente de cierre';
+      const dates=new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'Europe/Madrid'});
+      const period=start<end?dates.formatRange(start,end-1):'';
+      const emblem=box('legacyEmblem');
+      emblem.setAttribute('aria-hidden','true');
+      emblem.innerHTML='<svg viewBox="0 0 160 160" fill="none" stroke="currentColor"><path d="M80 1 159 80 80 159 1 80Z M80 9 151 80 80 151 9 80Z" opacity=".5"/><circle cx="80" cy="80" r="52" stroke-dasharray="2 5"/><path stroke-width="4" d="M55 51H39Q39 82 66 83M105 51h16Q121 82 94 83M54 43h52q-1 48-26 52-25-4-26-52ZM80 95v17m-14 3h28m-36 7h44"/><path fill="currentColor" d="M80 54l9 13-9 13-9-13Z"/></svg>';
+      card.append(box('legacyReserved',el('small',state),emblem,el('h4','Podio por decidir'),
+        el('b',period),el('p','El ganador y los demás puestos del podio se mostrarán al confirmar los resultados finales.')));
+      continue;
+    }
+    const diff=usesDifferential(edition);
     for(const p of players.filter(p=>Number(p.place)<=3)){
       const place=Number(p.place),winner=place===1;
       const result=diff?signed(p.diff)+(edition.id==='c2'?' LP':' puntos'):rankLabel(p.rank);
@@ -705,7 +739,7 @@ function hallPodiums(cup){
         const pick=p.picks[0];
         if(pick){
           row.append(art('splash',pick.name,pick.name));
-          const label=el('span',pick.name,'legacyPick');
+          const label=el('span',pick.name+' · '+pick.games+' PJ','legacyPick');
           label.title='Campeón más jugado · '+pick.games+' partidas';
           row.append(label);
         }
@@ -717,33 +751,40 @@ function hallPodiums(cup){
         row.append(medal,person,el('strong',result));
       }
       card.append(row);
+      if(winner)card.append(winningSeason(p,row));
     }
-    grid.append(card);
   }
   if(!grid.childElementCount)grid.append(el('p','Sin podios confirmados.','hint'));
   return tribute;
 }
-function trophies(){
-  const prizes=awards(standings);
+function hallCup(){
+  const cup=box('hallCup');
+  cup.innerHTML='<svg aria-hidden="true" viewBox="0 0 140 140"><defs><linearGradient id="metal"><stop stop-color="#90622a"/><stop offset=".32" stop-color="#fff0b0"/><stop offset=".63" stop-color="#d89c46"/><stop offset="1" stop-color="#ffdf91"/></linearGradient></defs><g stroke="url(#metal)" fill="none"><path d="M70 1 139 70 70 139 1 70Z M70 9 131 70 70 131 9 70Z" opacity=".45"/><circle cx="70" cy="70" r="52"/><path stroke-width="5" d="M49 42H29Q32 69 57 73M91 42h20Q108 69 83 73"/></g><path fill="url(#metal)" d="M41 30h58l-7 32Q89 76 74 83v10l14 7H52l14-7V83Q51 76 48 62zM49 104h42v6H49z"/><path fill="#342819" d="M70 38l12 18-12 17-12-17z"/><path fill="#6fe5e3" d="M70 45l7 11-7 10-7-10z"/></svg>';
+  return cup;
+}
+function trophies(selected=''){
+  // Cada ámbito recalcula sus premios sin cambiar las fichas del histórico.
+  const closed=globalPage?official(sets):[];
+  const edition=closed.find(set=>set.edition.id===selected);
+  const participants=edition?roster([edition]):standings;
+  const person=p=>identity(edition?standings.find(player=>player.id===p.id):p);
+  const prizes=awards(participants);
   const assigned=prizes.filter(a=>a.winners.length).length;
-  const counts=standings.map(p=>({p,n:prizes.filter(a=>a.winners.includes(p)).length}))
+  const counts=participants.map(p=>({p,n:prizes.filter(a=>a.winners.includes(p)).length}))
     .filter(r=>r.n).sort((a,b)=>b.n-a.n);
   // Los reconocimientos compartidos valen uno para cada ganador. No hay desempate.
   const leaders=counts.filter(r=>r.n===counts[0].n);
-  const scope=globalPage?'Histórico · '+(official(sets).map(s=>code(s.edition)).join(' + ')||'Ediciones cerradas'):
+  const scope=edition?'SoloQ '+edition.edition.name:globalPage?'Histórico · '+(closed.map(s=>code(s.edition)).join(' + ')||'Ediciones cerradas'):
     code(current)+(current.status==='closed'?' · Resultados finales':' · Provisional');
-  const banner=box('hallBanner'),titles=box('hallTitle',el('small',scope),el('h2',globalPage?'Trofeos globales':'Salón de la Fama'),
+  const banner=box('hallBanner'),titles=box('hallTitle',el('small',scope),el('h2',globalPage?'Trofeos y logros':'Salón de la Fama'),
     el('div',assigned+' de '+prizes.length+' trofeos adjudicados'));
-  const cup=box('hallCup');
-  cup.innerHTML='<svg aria-hidden="true" viewBox="0 0 140 140"><defs><linearGradient id="metal"><stop stop-color="#90622a"/><stop offset=".32" stop-color="#fff0b0"/><stop offset=".63" stop-color="#d89c46"/><stop offset="1" stop-color="#ffdf91"/></linearGradient></defs><g stroke="url(#metal)" fill="none"><path d="M70 1 139 70 70 139 1 70Z M70 9 131 70 70 131 9 70Z" opacity=".45"/><circle cx="70" cy="70" r="52"/><path stroke-width="5" d="M49 42H29Q32 69 57 73M91 42h20Q108 69 83 73"/></g><path fill="url(#metal)" d="M41 30h58l-7 32Q89 76 74 83v10l14 7H52l14-7V83Q51 76 48 62zM49 104h42v6H49z"/><path fill="#342819" d="M70 38l12 18-12 17-12-17z"/><path fill="#6fe5e3" d="M70 45l7 11-7 10-7-10z"/></svg>';
-  if(globalPage)content.append(hallPodiums(cup));
-  else banner.append(cup);
+  banner.append(hallCup());
   banner.append(titles);
   if(assigned){
     const faces=box('hallFaces'),names=box('hallNames');
     for(const {p} of leaders){
       if(p.pool[0])faces.append(art('splash',p.pool[0],p.pool[0]));
-      names.append(identity(p));
+      names.append(person(p));
     }
     banner.append(faces,box('hallHonors',el('small','Más trofeos · '+leaders[0].n),names));
   }
@@ -753,6 +794,15 @@ function trophies(){
   const tabs=box('hallTabs');
   for(const name of ['Todos',...new Set(insignia.map(([key])=>key))]){
     tabs.append(action(name,()=>{group=name;paint();},'tab'));
+  }
+  if(globalPage){
+    const scopeSelect=selector('Ámbito de los trofeos',[['','Histórico global'],
+      ...closed.map(s=>[s.edition.id,'SoloQ '+s.edition.name])],selected,id=>{
+        content.replaceChildren();
+        trophies(id);
+        content.querySelector('.hallFilters select').focus({preventScroll:true});
+      });
+    filters.append(scopeSelect);
   }
   filters.append(tabs);
   if(assigned) filters.append(chooser);
@@ -774,7 +824,7 @@ function trophies(){
       for(const p of a.winners){
         const suffix=a.title==='Racha imparable'?p.records.map(r=>short(r.edition)).join(' / '):
           a.title==='One Trick Pony'?p.picks.filter(c=>c.games===a.value).map(c=>c.name).join(' / '):'';
-        recipients.append(box('winner',identity(p),el('span',suffix,'hint')));
+        recipients.append(box('winner',person(p),el('span',suffix,'hint')));
       }
       card.append(recipients);
       if(a.ranking.length){
@@ -782,7 +832,7 @@ function trophies(){
         more.append(el('summary','Clasificación'+(a.min>1?' · mín. '+a.min+' partidas':'')));
         for(const r of a.ranking){
           const pos=a.ranking.findIndex(t=>t.value===r.value)+1;
-          more.append(box('honorRow',el('span',pos+'.'),identity(r.player),el('b',format(r.value)+unit)));
+          more.append(box('honorRow',el('span',pos+'.'),person(r.player),el('b',format(r.value)+unit)));
         }
         more.ontoggle=()=>{
           if(more.open&&a.winners.length)sparks(card,14,30);
@@ -1039,7 +1089,8 @@ function render(){
   $('#podium').hidden=!main||compact||!$('#podium').children.length;
   $('#board').hidden=true;
   if(route==='ediciones')return historyCompare();
-  if(route==='fama'||route==='trofeos')return trophies();
+  if(globalPage&&route==='fama')return content.append(hallPodiums(hallCup()));
+  if(route==='trofeos')return trophies();
   if(!standings.length){content.append(el('p','No hay participantes disponibles.','empty'));return;}
   if(main||route==='estadisticas'||route==='resumen'){
     analytics=route==='estadisticas';

@@ -221,5 +221,5 @@ export async function eventsFor(set){
 }
 
 export const sections=globalPage=>globalPage?
-  {resumen:'Resumen',fama:'Salón de la Fama',ediciones:'Comparar ediciones',comparar:'Comparar jugadores',campeones:'Campeones',partidas:'Partidas'}:
+  {resumen:'Resumen',fama:'Salón de la Fama',trofeos:'Trofeos y logros',ediciones:'Comparar ediciones',comparar:'Comparar jugadores',campeones:'Campeones',partidas:'Partidas'}:
   {clasificacion:'Clasificación',estadisticas:'Estadísticas',campeones:'Campeones',comparar:'Comparar',mapa:'Mapa de combate',trofeos:'Trofeos',partidas:'Partidas'};

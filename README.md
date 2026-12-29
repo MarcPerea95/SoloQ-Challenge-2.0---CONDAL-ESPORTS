@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 3.1.1e · 29 de diciembre de 2026**
+**Versión 3.1.1h · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -31,7 +31,7 @@ En la [demo local](http://localhost:8000/?demo), pulsa **Simular adelantamiento*
 - **Campeones, comparativas y partidas** para explorar el rendimiento individual y comparar jugadores.
 - **Mapa de combate** con zoom y filtros por jugador, lado, evento y partida. La línea temporal acumula eventos desde el inicio hasta el minuto elegido, de 5 a 60 en pasos de 5. Los puntos cercanos se agrupan y se pueden ampliar.
 - **Trofeos** con 16 reconocimientos y premios compartidos en caso de empate.
-- **Histórico global** con resumen, Salón de la Fama y comparativas entre ediciones y jugadores.
+- **Histórico global** con resumen, Salón de la Fama, Trofeos y logros y comparativas entre ediciones y jugadores.
 - **Personalización** con tema claro u oscuro y efectos intensos o suaves. El navegador recuerda la elección y respeta el movimiento reducido del dispositivo.
 
 ## Ficha de jugador
@@ -223,13 +223,31 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1e cuenta con 38 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1h cuenta con 38 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ### Encuadre del banner de perfil
 
 En `dashboard.css`, cada regla de tipo `dialog .cover>img[title="Sett"]` indica la posición de la cara en la imagen original. Las variables `--fx` y `--fy` son fracciones entre 0 y 1 medidas desde la izquierda y desde arriba. Por ejemplo, si el centro de la cara está al 60 % del ancho y al 15 % de la altura, usa `--fx:.60;--fy:.15`. Para añadir otro campeón, copia una regla y sustituye el nombre por su identificador de Data Dragon. Los demás usan un encuadre general que prioriza la zona superior.
 
 ## Historial de cambios
+
+### 3.1.1h
+
+- [Salón de la Fama](archive.html#fama) queda dedicado a los campeones, sus estadísticas y los podios. Conserva el espacio reservado de SC3.
+- [Trofeos y logros](archive.html#trofeos) reúne los 16 premios. Selecciona el histórico global o una edición cerrada y filtra por categoría o jugador. Al cambiar de edición se reinician los filtros. Los nombres abren la ficha histórica.
+- Actualiza juntos `archive.html`, `dashboard.css`, `js/challenge.js`, `js/seasons.js` y `README.md`. Las pestañas de cada Challenge conservan sus rutas.
+
+### 3.1.1g
+
+- Histórico global → Salón de la Fama muestra tres tarjetas en orden numérico. La reserva de SC3 indica las fechas y el estado. Sus resultados solo cuentan cuando la edición está cerrada y el podio requiere una clasificación completa.
+- Desde 1060 px, pasa el ratón o navega con Tab para ampliar una tarjeta y ver el balance, porcentaje de victorias y KDA del ganador con su campeón más jugado. En pantallas estrechas o táctiles, abre «Rendimiento con…». El movimiento reducido elimina la transición.
+- Publica juntos `archive.html`, `dashboard.css`, `js/challenge.js` y `README.md`. El Histórico incluye la versión en las URLs del CSS y del módulo principal.
+
+### 3.1.1f
+
+- Abre Histórico global → Salón de la Fama (`archive.html#fama`). La primera sección se titula «Campeones y podios».
+- Cada tarjeta muestra el resultado del ganador, su campeón más jugado y sus partidas con él, balance, winrate, KDA y los trofeos ganados en esa edición. Se destacan dos logros y se pueden desplegar los restantes. La plata y el bronce cierran cada tarjeta.
+- La página del Histórico solicita versiones identificadas del CSS y JS para evitar reutilizar copias antiguas. Sube juntos `archive.html`, `dashboard.css`, `js/challenge.js` y `README.md`. Las vistas individuales mantienen su diseño.
 
 ### 3.1.1e
 
