@@ -486,7 +486,48 @@ dialog article{height:min(830px,92dvh);display:grid;grid-template-rows:auto minm
 dialog article section{min-height:0;padding:0;display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1fr)}
 dialog .details{overflow:auto;overscroll-behavior:contain;padding:16px 22px;scrollbar-color:var(--line) transparent;background:var(--bg)}
 dialog .cover{height:clamp(155px,22dvh,204px);background:repeating-linear-gradient(120deg,transparent 0 34px,#ddba7012 35px 36px),linear-gradient(110deg,#081120,#17515c)}
-dialog .cover>img{object-position:center 28%;width:82%;margin-left:18%}
+/* Fichas: el punto focal se expresa como fracción del splash original de Data Dragon.
+   El límite superior protege la frente cuando la cara está cerca del borde. */
+dialog .cover{container-type:size}
+dialog .cover>img{
+  position:absolute;inset:0 0 0 auto;margin:0;width:78%;height:100%;
+  object-position:50% 6%;
+  mask-image:linear-gradient(90deg,transparent,#000 22%,#000 92%,transparent);
+}
+dialog .cover>img[title="Ahri"]{--fx:.61;--fy:.24}
+dialog .cover>img[title="Akali"]{--fx:.49;--fy:.17}
+dialog .cover>img[title="Caitlyn"]{--fx:.74;--fy:.22}
+dialog .cover>img[title="Gwen"]{--fx:.48;--fy:.17}
+dialog .cover>img[title="Kaisa"]{--fx:.50;--fy:.20}
+dialog .cover>img[title="Leona"]{--fx:.74;--fy:.14}
+dialog .cover>img[title="Nami"]{--fx:.79;--fy:.29}
+dialog .cover>img[title="Ornn"]{--fx:.50;--fy:.32}
+dialog .cover>img[title="Pyke"]{--fx:.49;--fy:.32}
+dialog .cover>img[title="Sett"]{--fx:.49;--fy:.13}
+dialog .cover>img[title="Soraka"]{--fx:.53;--fy:.17}
+dialog .cover>img[title="Syndra"]{--fx:.49;--fy:.20}
+dialog .cover>img[title="Thresh"]{--fx:.61;--fy:.24}
+dialog .cover>img[title="Veigar"]{--fx:.65;--fy:.33}
+dialog .cover>img[title="Vi"]{--fx:.67;--fy:.25}
+dialog .cover>img[title="Viego"]{--fx:.76;--fy:.19}
+@supports (width:1cqw){
+  dialog .cover>img[alt=""]{
+    /* Las unidades del contenedor responden a la ficha incluso al girar el móvil.
+       Se limita el aumento en escritorio sin estirar la ilustración. */
+    --art-width:clamp(360px,94cqw,420cqh);
+    --art-height:calc(var(--art-width) * 717 / 1215);
+    inset:auto;width:var(--art-width);height:var(--art-height);
+    left:calc(65cqw - var(--art-width) * var(--fx,.54));
+    top:clamp(calc(100cqh - var(--art-height)),calc(46cqh - var(--art-height) * var(--fy,.20)),0px);
+    mask-image:linear-gradient(90deg,transparent,#000 20%,#000 85%,transparent)
+  }
+}
+dialog .cover>img:not([alt=""]){width:48%;object-fit:contain;object-position:center}
+@media(max-width:760px){
+  dialog form button{font-size:0;width:44px;height:44px;padding:0;right:6px;top:6px}
+  dialog form button::after{content:'×';font:400 25px/1 Arial}
+}
+
 dialog .cover:after{background:linear-gradient(90deg,#05111f 18%,#061321ba 39%,transparent 80%),linear-gradient(0deg,#04102195,transparent 65%)}
 dialog .profileTitle{bottom:14px;left:24px}
 dialog .profileTitle small{font:700 12px Inter,Arial;text-transform:uppercase;letter-spacing:1.6px}
