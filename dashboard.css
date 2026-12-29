@@ -1067,8 +1067,30 @@ article .scroll {
   max-height: 300px;
   overflow: auto;
 }
-/* El margen interior protege las cifras incluso con barras superpuestas en móvil. */
-[data-global] .honor details[open] {
+/* El espacio superior queda fuera del área desplazable, también en la apertura nativa. */
+[data-global] .honor details[open]:not(:has(> .disclosureBody)) {
+  margin-top: 24px;
+  padding-top: 0;
+}
+/* El botón queda fuera del scroll. Solo se desplazan las filas del trofeo. */
+[data-global] .honor details[open]:has(> .disclosureBody) {
+  max-height: none;
+  overflow: visible;
+}
+[data-global] .honor details[open]:has(> .disclosureBody) > summary {
+  position: relative;
+}
+[data-global] .honor details[open] > .disclosureBody {
+  max-height: 255px;
+  overflow-y: auto;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  [data-global] .honor details[open] > .disclosureBody {
+    max-height: 243px;
+  }
+}
+[data-global] .honor details[open],
+[data-global] .honor details[open] > .disclosureBody {
   scrollbar-width: thin;
   scrollbar-color: var(--muted) var(--panel);
 }
