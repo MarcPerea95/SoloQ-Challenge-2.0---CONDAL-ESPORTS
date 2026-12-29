@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 2.9.9 · 29 de diciembre de 2026**
+**Versión 2.9.10 · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -43,6 +43,22 @@ En la [demo local](http://localhost:8000/?demo), pulsa **Simular adelantamiento*
 | SC3 · 7–31 de enero de 2027 | Google Sheets configurado | Faltan rangos iniciales y fuente de rangos actuales | Google Sheets configurado |
 
 La edición activa es la portada incluso antes del inicio. Los datos de prueba anteriores al torneo quedan fuera de su intervalo. Para comprobar la interfaz antes de que haya resultados, usa **Ver demo**.
+
+### Participantes confirmados del SC3
+
+| Jugador | Riot ID | Icono de invocador |
+| --- | --- | ---: |
+| Dügün | Käsilllas#EUW | 627 |
+| Laion | Laionsito#EUW | 3545 |
+| Marc | FableDot#EUW | 3381 |
+| Maki | Maki#14030 | 3535 |
+| Sito | Palasito#SPAIN | 6582 |
+| Walid | Dyvern#Xen | 3366 |
+| Iker | XxComando#EUW | 1637 |
+| Laia | JustLαιαッ#queen | 6090 |
+| Julia | juliazilian#2803 | 7249 |
+
+La clasificación y las fichas usan el icono configurado en la cuenta mientras falte el de la captura de rango. Si la captura incluye un identificador de icono, tiene prioridad. Si la imagen no carga, aparecen las iniciales. La demo mantiene sus jugadores ficticios.
 
 ### Puntuación exclusiva del SC3
 
@@ -94,9 +110,14 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 2.9.9 cuenta con 31 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 2.9.10 cuenta con 31 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ## Historial de cambios
+
+### 2.9.10
+
+- Confirmados los nueve participantes del SC3 y asignados sus iconos de invocador.
+- Completado el vínculo de la cuenta de Julia mediante la huella SHA-256 de su PUUID. Se conserva el identificador interno `juliazilian`.
 
 ### 2.9.9
 
