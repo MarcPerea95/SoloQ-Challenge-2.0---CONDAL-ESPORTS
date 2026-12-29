@@ -26,24 +26,41 @@ const owners = {
   'MrMai#PRO': ['sito','180d91a978a9bc6edf9bf0a090ec741d508bd249c79fb5f9241336e139a97d5c'],
 };
 
-function account(edition,riotId,profileIconId){
+// El icono sigue al jugador entre ediciones. El 2 se sorteó una vez para Juanjo.
+const playerIcons = {
+  dugun:627, laion:3545, marc:3381, maki:3535, sito:6582,
+  walid:3366, iker:1637, laia:6090, juliazilian:7249, juanjo:2
+};
+
+// Imágenes ya incluidas en assets. El mismo jugador conserva su suplente si falla el CDN.
+const localIcons=[1,2,3,4,5,6,9,12,16,20,23,28];
+const reserves={dugun:12,laion:4,marc:6,maki:23,sito:20,walid:16,iker:5,laia:9,juanjo:2,juliazilian:28};
+export const hasLocalIcon=id=>localIcons.includes(Number(id));
+export function backupIcon(playerId){
+  if(Object.hasOwn(reserves,playerId))return reserves[playerId];
+  const key=String(playerId);
+  let hash=0;
+  for(const char of key)hash=(Math.imul(hash,31)+char.codePointAt(0))>>>0;
+  return localIcons[hash%localIcons.length];
+}
+function account(edition,riotId){
   const [playerId,puuidHash]=owners[riotId];
   const aliases=[players[playerId],riotId];
   if(edition==='c3')aliases.push(riotId.split('#')[0]);
-  return {playerId,riotId,puuidHash,profileIconId,accountId:edition+'-'+playerId,
+  return {playerId,riotId,puuidHash,profileIconId:playerIcons[playerId]??backupIcon(playerId),accountId:edition+'-'+playerId,
     aliases:[...new Set(aliases)]};
 }
 
 const sc3Accounts = [
-  account('c3','Käsilllas#EUW',627),
-  account('c3','Laionsito#EUW',3545),
-  account('c3','FableDot#EUW',3381),
-  account('c3','Maki#14030',3535),
-  account('c3','Palasito#SPAIN',6582),
-  account('c3','Dyvern#Xen',3366),
-  account('c3','XxComando#EUW',1637),
-  account('c3','JustLαιαッ#queen',6090),
-  account('c3','juliazilian#2803',7249),
+  account('c3','Käsilllas#EUW'),
+  account('c3','Laionsito#EUW'),
+  account('c3','FableDot#EUW'),
+  account('c3','Maki#14030'),
+  account('c3','Palasito#SPAIN'),
+  account('c3','Dyvern#Xen'),
+  account('c3','XxComando#EUW'),
+  account('c3','JustLαιαッ#queen'),
+  account('c3','juliazilian#2803'),
 ];
 // Las cuentas del archivo se identifican por edición aunque se repita el nick.
 function closedEdition(n,rows,events=''){
@@ -53,7 +70,7 @@ function closedEdition(n,rows,events=''){
   return {id,name:'Challenge '+n,status:'closed',minSeconds:180,
     matches:base+'matches.csv',ranks:base+'ranking.csv',events:events?base+'events.csv':'',
     rankingFormat:n===2?'points':'tier',
-    accounts:rows.map(row=>typeof row==='string'?account(id,row):row)};
+    accounts:rows.map(row=>typeof row==='string'?account(id,row):{...row,profileIconId:playerIcons[row.playerId]??backupIcon(row.playerId)})};
 }
 export const archive = [
   closedEdition(1,[

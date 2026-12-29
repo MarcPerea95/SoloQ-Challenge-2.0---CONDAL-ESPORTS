@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 3.1.0 · 29 de diciembre de 2026**
+**Versión 3.1.1 · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -67,7 +67,7 @@ La edición activa es la portada incluso antes del inicio. Los datos de prueba a
 | Laia | JustLαιαッ#queen | 6090 |
 | Julia | juliazilian#2803 | 7249 |
 
-La clasificación y las fichas usan el icono configurado en la cuenta mientras falte el de la captura de rango. Si la captura incluye un identificador de icono, tiene prioridad. Si la imagen no carga, aparecen las iniciales. La demo mantiene sus jugadores ficticios.
+Los iconos se asignan por `playerId` en `playerIcons` de `js/config.js`. Las cuentas de una persona comparten icono en SC1, SC2, SC3 y el Histórico Global. Si una captura de rango aporta un icono, tiene prioridad en esa edición. Juanjo conserva el icono 2, asignado por sorteo. Si Data Dragon falla, se utiliza un icono local de reserva por jugador. La demo mantiene sus identidades ficticias.
 
 ### Cuentas y participaciones en el histórico
 
@@ -130,7 +130,7 @@ Reúne en una sola entrega las cinco mejoras previstas entre 3.1 y 3.5. Instala 
 
 1. Abre [la demo](http://localhost:8000/?demo). El fondo usa líneas geométricas y partículas con una entrada finita. El modo suave y la preferencia de movimiento reducido desactivan esa animación.
 2. Prueba **Simular hitos** y **Simular final**. Los botones generan ejemplos ficticios. El de adelantamientos sigue disponible. Ninguno modifica los resultados.
-3. En una pantalla de hasta 760 px, abre una tarjeta de la clasificación con la flecha. Pulsa el nombre para consultar la ficha completa. La tabla de Estadísticas conserva el orden por columnas.
+3. En una pantalla de hasta 760 px, pulsa el nombre o el icono de una tarjeta de la clasificación para consultar la ficha completa. La tabla de Estadísticas conserva el orden por columnas.
 4. En la ficha, abre **Estadísticas → Evolución**. Elige winrate acumulado, daño por minuto, CS por minuto o asesinatos. Pulsa el gráfico o usa el deslizador con ratón, tacto o teclado para seleccionar una partida. El eje horizontal indica el orden de las partidas. Los datos ausentes interrumpen la línea. En el histórico se identifica la edición y se avisa si el orden dentro de un día es aproximado.
 5. Consulta [SC1](http://localhost:8000/?sc=c1) y [SC2](http://localhost:8000/?sc=c2) para ver el ganador real. Pulsa el nombre para abrir su ficha o **Repetir** para volver a ver la presentación.
 
@@ -151,7 +151,7 @@ Solo para instalar la versión base 3.0.0, aplica su parche sobre **2.9.12**. Su
 
 ### Qué probar primero
 
-En [la clasificación de demostración](http://localhost:8000/?demo#clasificacion), pulsa la flecha junto a un jugador para consultar KDA, daño/min, CS/min y visión/partida. Puedes desplegar varias filas. El nombre abre la ficha completa. En escritorio, desplaza el ratón sobre el podio y luego consulta **Trofeos** y **Comparar**. Las cifras y barras se presentan al entrar en la zona visible.
+En [la clasificación de demostración](http://localhost:8000/?demo#clasificacion), pulsa el nombre o el icono de un jugador para consultar KDA, daño/min, CS/min y visión/partida en la ficha completa. En escritorio, desplaza el ratón sobre el podio y luego consulta **Trofeos** y **Comparar**. Las cifras y barras se presentan al entrar en la zona visible.
 
 ### Auditoría de la 2.9.12 y cambios por capas
 
@@ -159,7 +159,7 @@ En [la clasificación de demostración](http://localhost:8000/?demo#clasificacio
 | --- | --- | --- |
 | 1 | Filtros, sombras y fondos ligados al puntero añadían trabajo de pintura | En `dashboard.css` el relieve usa movimiento corto y una capa de luz fija con opacidad. Se retiró el desenfoque del fondo del diálogo. |
 | 2 | Una transición general afectaba también a contenedores con columnas o controles fijos | Las transiciones se aplican al contenido de las pestañas, las barras y los elementos visibles. Se mantiene la capa nativa de `dialog`. |
-| 3 | Las filas exigían abrir toda la ficha y los detalles se cerraban de golpe | `js/challenge.js` crea el resumen, mantiene la navegación y delega apertura y cierre al módulo de movimiento. |
+| 3 | Los detalles se cerraban de golpe | El módulo de movimiento anima los detalles de trofeos y puntuación. |
 | 4 | Las entradas y los contadores empezaban al pintar la vista, incluso fuera de pantalla | `js/motion.js` usa IntersectionObserver para iniciar las entradas y MutationObserver para registrar los elementos que sustituyen los filtros. Los contadores conservan su valor accesible y reservan el ancho final. |
 | 5 | Arrastre del mapa y consulta de geometría repetidos en cada movimiento | El mapa lee el tamaño al comenzar el gesto. Tanto el arrastre como el parallax agrupan movimientos mediante requestAnimationFrame. |
 
@@ -185,7 +185,7 @@ Los tiempos principales están en `:root` de `dashboard.css`. Conserva las unida
 
 1. Arranca el servidor de **Inicio rápido** y abre la demo. Recarga con Ctrl+F5 después de sustituir los archivos. En Red, comprueba que `js/motion.js` responde correctamente.
 2. En Chrome o Edge, abre DevTools con F12 y activa la barra de dispositivos con Ctrl+Mayús+M. Selecciona un dispositivo táctil y prueba a 320 y 390 px en vertical. Comprueba también un ancho de 768 px y escritorio a 1366 px.
-3. En **Performance / Rendimiento**, selecciona ralentización de CPU de 4× en los ajustes de captura. Graba al expandir y cerrar una fila, abrir una ficha al primer toque, cambiar de pestaña, ordenar estadísticas y desplegar un trofeo. Comprueba que los nombres permanecen visibles al desplazar la tabla lateralmente.
+3. En **Performance / Rendimiento**, selecciona ralentización de CPU de 4× en los ajustes de captura. Graba al abrir una ficha al primer toque, cambiar de pestaña, ordenar estadísticas y desplegar un trofeo. Comprueba que los nombres permanecen visibles al desplazar la tabla lateralmente.
 4. Amplía el mapa y arrastra. Inicia y pausa la reproducción. Comprueba que se conservan los filtros. En la grabación, revisa las tareas largas, los fotogramas perdidos y los recálculos de diseño repetidos durante el gesto.
 5. Con el menú de comandos de DevTools, abre **Rendering / Renderizado** y emula `prefers-reduced-motion: reduce`. Comprueba que se puede navegar, abrir y cerrar sin animación. Vuelve a la preferencia normal y prueba **Efectos suaves**, tema claro, Tab, Enter y Escape.
 6. Repite con SC1, SC2 e Histórico global. Para comprobar los retratos remotos se necesita acceso a Data Dragon. La emulación permite detectar fallos de interacción, pero la fluidez final depende del dispositivo físico.
@@ -207,9 +207,15 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.0 cuenta con 36 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1 cuenta con 37 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ## Historial de cambios
+
+### 3.1.1
+
+- Retirados la flecha y el resumen desplegable de cada fila en escritorio y móvil. El icono y el nombre abren la ficha.
+- Unificados los iconos por jugador entre ediciones. Añadidas reservas locales en caso de fallo de Data Dragon.
+- Actualización incremental sobre la versión 3.1.0.
 
 ### 3.1.0
 

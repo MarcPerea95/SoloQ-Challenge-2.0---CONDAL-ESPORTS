@@ -1,7 +1,7 @@
 import {series,championsOf,highlights} from './highlights.js';
-import {installMotion,play,fold,unfold} from './motion.js';
+import {installMotion,play,unfold} from './motion.js';
 import {usesDifferential} from './score.js';
-import {players,dragonVersion,refreshMs} from './config.js';
+import {players,dragonVersion,refreshMs,backupIcon,hasLocalIcon} from './config.js';
 import {stats} from './core.js';
 
 import {champions} from './catalog.js';
@@ -56,7 +56,7 @@ function tick(){
 }
 let clockVisible=false;
 
-function art(kind,id,caption){
+function art(kind,id,caption,backup=null){
   if(id==null || id==='') return el('span',caption.slice(0,2),'fallback');
   const img=new Image();
   const isSplash=kind==='splash';
@@ -66,21 +66,28 @@ function art(kind,id,caption){
   const remote=cdn+(isSplash?'img/champion/splash/'+id+'_0.jpg':dragonVersion+'/img/'+kind+'/'+file);
   img.alt=isSplash?'':caption;
   img.title=caption;
-  let triedRemote=false;
+  const profileIcon=kind==='profileicon';
+  // Los iconos del archivo más recientes se sirven directamente desde Data Dragon.
+  const fromCDN=profileIcon&&!assets[file]&&!window.condalAssets&&!hasLocalIcon(id);
+  let triedRemote=fromCDN;
   img.onerror=()=>{
     if(!triedRemote && !window.condalAssets){
       triedRemote=true;
       img.src=remote;
+    } else if(backup!=null&&backup!==Number(id)){
+      img.src=assets[backup+'.png']||'./assets/'+backup+'.png';
+      backup=null;
     } else if(isSplash) img.replaceWith(art('champion',id,caption));
     else img.replaceWith(el('span',caption.slice(0,2),'fallback'));
   };
-  img.src=assets[file] || './assets/'+file;
+  img.src=fromCDN?remote:assets[file] || './assets/'+file;
   return img;
 }
 function identity(p,tag='button'){
   const id=el(tag,'','id');
-  const icon=/^\d+$/.test(String(p.icon))?p.icon:null;
-  id.append(art('profileicon',icon,p.name),el('span',p.name));
+  const fallback=backupIcon(p.id);
+  const icon=/^\d+$/.test(String(p.icon))?p.icon:fallback;
+  id.append(art('profileicon',icon,p.name,fallback),el('span',p.name));
   if(tag==='button') id.onclick=()=>profile(p);
   return id;
 }
@@ -381,35 +388,6 @@ function sortableStats(header,rows){
   }
   applyOrder();
 }
-// La expansión se activa con un botón independiente. El nombre sigue abriendo la ficha.
-function rowControl(p,row,columns){
-  const button=action('',toggle,'rowToggle');
-  button.setAttribute('aria-label','Resumen de '+p.name);
-  button.setAttribute('aria-expanded','false');
-  let extra;
-  function toggle(){
-    if(extra){
-      fold(extra.querySelector('.peekPanel'),()=>{
-        extra.remove();extra=null;
-        button.setAttribute('aria-expanded','false');
-        button.removeAttribute('aria-controls');
-      });
-      return;
-    }
-    const pairs=[['KDA',p.kda],['Daño/min',p.dpm],['CS/min',p.csm],['Visión/partida',p.avgVision]];
-    const panel=box('peekPanel',...pairs.map(([label,value])=>box('',el('small',label),el('b',format(value)))));
-    extra=el('tr','','peekRow');
-    extra.id='peek-'+p.id;
-    const cell=extra.insertCell();
-    cell.colSpan=columns;
-    cell.append(panel);
-    row.after(extra);
-    button.setAttribute('aria-expanded','true');
-    button.setAttribute('aria-controls',extra.id);
-    unfold(panel);
-  }
-  return box('playerControl',button,identity(p));
-}
 function draw(){
   $('#board').classList.toggle('cardBoard',!analytics);
   const labels=analytics?['#','Jugador',...Object.keys(groups[category])]:
@@ -429,7 +407,7 @@ function draw(){
     const cell=(...items)=>row.insertCell().append(...items);
     row.dataset.player=p.id;
     cell(p.place);
-    cell(analytics?identity(p):rowControl(p,row,labels.length));
+    cell(identity(p));
     if(analytics){
       const values=Object.values(groups[category]).map(key=>metric(p,key,category,mode));
       for(const value of values)cell(format(value));

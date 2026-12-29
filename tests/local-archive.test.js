@@ -59,3 +59,21 @@ test('El histórico separa propietarios, ediciones y nombres presentes solo en R
   }
   assert.equal(owners.size,18);
 });
+
+test('Los iconos siguen al jugador en cada edición y en el histórico',async t=>{
+  const {current,backupIcon}=await import('../js/config.js');
+  const icons=new Map(current.accounts.map(a=>[a.playerId,a.profileIconId]));
+  icons.set('juanjo',2);
+  assert.equal(icons.size,10);
+  const reserves=[...icons.keys()].map(backupIcon);
+  assert.equal(new Set(reserves).size,10);
+  for(const id of reserves)await readFile(new URL('../assets/'+id+'.png',import.meta.url));
+  t.mock.method(globalThis,'fetch',async url=>new Response(await readFile(new URL(url))));
+  const sets=await Promise.all(archive.map(dataset));
+  for(const group of [[sets[0]],[sets[1]],sets]){
+    for(const p of roster(group,group.length>1)){
+      assert.ok(Number.isInteger(p.icon));
+      assert.equal(p.icon,icons.get(p.id));
+    }
+  }
+});

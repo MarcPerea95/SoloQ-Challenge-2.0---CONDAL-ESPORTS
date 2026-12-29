@@ -589,30 +589,17 @@ dialog .profileTitle .fallback{color:#edc677;border-color:#edc67780}
 @media(max-width:365px){.trend{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}}
 @media(prefers-reduced-motion:reduce){.resultTile:hover{translate:none}}
 
-/* Fase 3. El marcador se despliega una vez y su interior se anima en composición. */
-.playerControl{display:flex;align-items:center;gap:4px}
-.rowToggle{display:grid;place-items:center;width:36px;height:40px;color:var(--muted);padding:0}
-.rowToggle::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.rowToggle[aria-expanded=true]::after{transform:rotate(225deg)}
-.rowToggle:is(:hover,[aria-expanded=true]){color:var(--gold)}
-#board .peekRow td{padding:0;background:var(--panel);white-space:normal}
-.peekPanel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:3px solid var(--gold);padding:12px;gap:10px;font:600 14px Inter,Arial}
-.peekPanel small{display:block;color:var(--muted);font-size:10px;letter-spacing:.5px}
-.peekPanel b{color:var(--ink);font:700 23px 'Barlow Condensed',Arial}
-#board tr:has(.rowToggle[aria-expanded=true]) td{background:color-mix(in srgb,var(--gold) 9%,var(--bg))}
 .honor details[open] summary{z-index:1}
 .honor summary,.scoreRule summary,.scoreBreakdown summary{min-height:32px;align-content:center}
 .disclosureBody{transform-origin:top}
 .hero>img,.cover>img,.trend img,.champ img{aspect-ratio:1}
 @media(max-width:760px),(pointer:coarse){
-  .rowToggle{width:44px;height:44px}
-  .peekPanel{position:sticky;left:0;width:min(92vw,650px);grid-template-columns:1fr 1fr}
   .honor summary,.scoreRule summary,.scoreBreakdown summary{min-height:44px}
   .sparkField i,.sparkField::before{box-shadow:none}
 }
 @media(prefers-reduced-motion:no-preference){
-  .rowToggle::after,.resultTile{transition:transform var(--shift) var(--ease-out),translate var(--tap) var(--ease-out)}
-  :is(.stepPlayer,.rowToggle,.comparePlayer,.pickRow,.replay):active{transform:scale(.96)}
+  .resultTile{transition:transform var(--shift) var(--ease-out),translate var(--tap) var(--ease-out)}
+  :is(.stepPlayer,.comparePlayer,.pickRow,.replay):active{transform:scale(.96)}
   .vivid .changePlace{animation:condalEnter var(--enter) var(--ease-out)}
   .vivid .statGrid,.vivid .statPair:only-child{animation:condalEnter var(--shift) var(--ease-out)}
   .vivid .winMeter{transform-origin:left;animation:condalFill var(--sweep) var(--ease-out)}
@@ -712,7 +699,6 @@ body{isolation:isolate}
     grid-template-areas:"place player player score" "rank rank balance rate" "recent recent pool pool";
     margin:10px 0 0;padding:8px 12px 12px;gap:9px 3px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
   #board.cardBoard tr[data-player]:not(:has([data-area=score])){grid-template-areas:"place player player player" "rank rank balance rate" "recent recent pool pool"}
-  #board.cardBoard tr[data-player]:has(.rowToggle[aria-expanded=true]){border-color:var(--gold);border-radius:8px 8px 0 0}
   #board.cardBoard tr[data-player] td{position:static;background:none;border:0;padding:0;min-width:0;align-content:center;white-space:normal}
   .cardBoard td[data-area=place]{grid-area:place;font-size:21px}
   .cardBoard td[data-area=player]{grid-area:player}
@@ -723,16 +709,12 @@ body{isolation:isolate}
   .cardBoard td[data-area=recent]{grid-area:recent}
   .cardBoard td[data-area=pool]{grid-area:pool;text-align:right}
   .cardBoard td:not([data-area=place],[data-area=player])::before{content:attr(data-label);display:block;text-transform:uppercase;font:600 9px Inter,Arial;letter-spacing:.6px;color:var(--muted);margin-bottom:4px}
-  .cardBoard .playerControl{justify-content:space-between;gap:0}
-  .cardBoard .rowToggle{order:2;flex-shrink:0}
   .cardBoard .id{padding:0;overflow-wrap:anywhere;min-width:0;font-size:18px}
   .cardBoard .pct,.cardBoard .icons{justify-content:flex-end;gap:4px}
   .cardBoard .pct i{display:none}
   .cardBoard .form{gap:3px}
   .cardBoard .icons img{width:27px;height:27px}
   .cardBoard .icons>:nth-child(n+4){display:none}
-  #board.cardBoard .peekRow,#board.cardBoard .peekRow td{display:block}
-  #board.cardBoard .peekPanel{position:static;width:100%}
 }
 @media(max-width:760px){
   #board.cardBoard tbody tr[data-player] td:first-child{box-shadow:none}
