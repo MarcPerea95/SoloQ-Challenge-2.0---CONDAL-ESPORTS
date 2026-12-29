@@ -670,6 +670,59 @@ function seal(path){
   node.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>';
   return node;
 }
+// Cada medalla usa la clasificación de su edición. La ficha, en cambio, es la del histórico.
+function hallPodiums(cup){
+  const tribute=el('section','','legacyHall');
+  const title=el('h2','Salón de la Fama');
+  title.id='legacyTitle';
+  tribute.setAttribute('aria-labelledby',title.id);
+  const grid=box('legacyGrid');
+  tribute.append(box('legacyHead',cup,box('',el('small','Campeones y podios'),title)),grid);
+  const profiles=new Map(standings.map(p=>[p.id,p]));
+  for(const set of official(sets).slice().reverse()){
+    const edition=set.edition;
+    const players=roster([set]);
+    // No proclamamos ganadores si falta una posición oficial. En caso de empate
+    // se incluyen todos los que compartan puesto, incluso si hay más de tres.
+    if(set.rankError||!championsOf(players,true).length)continue;
+    const diff=usesDifferential(edition);
+    const card=el('section','','legacyEdition');
+    const link=el('a','Clasificación ↗');
+    link.href=editionURL(edition);
+    link.setAttribute('aria-label','Clasificación de '+edition.name);
+    card.append(box('legacyBar',el('h3','SoloQ '+edition.name),link));
+    for(const p of players.filter(p=>Number(p.place)<=3)){
+      const place=Number(p.place),winner=place===1;
+      const result=diff?signed(p.diff)+(edition.id==='c2'?' LP':' puntos'):rankLabel(p.rank);
+      const person=identity(profiles.get(p.id));
+      person.setAttribute('aria-label','Ficha histórica de '+p.name);
+      const row=box(winner?'legacyGold':'legacyRunner');
+      row.dataset.place=place;
+      if(winner){
+        const crown=box('legacyCrown');
+        crown.setAttribute('aria-hidden','true');
+        crown.innerHTML='<svg viewBox="0 0 42 30" fill="currentColor"><path d="M3 7l10 7L21 2l8 12 10-7-5 16H8Zm6 18h24v3H9Z"/></svg>';
+        const pick=p.picks[0];
+        if(pick){
+          row.append(art('splash',pick.name,pick.name));
+          const label=el('span',pick.name,'legacyPick');
+          label.title='Campeón más jugado · '+pick.games+' partidas';
+          row.append(label);
+        }
+        row.append(box('legacyCopy',box('legacyKicker',crown,el('span','Primer puesto')),person,
+          el('b',result),el('span',[...p.accounts].join(' · '),'legacyAccount')));
+      }else{
+        const medal=el('span',place+'º','legacyMedal');
+        medal.setAttribute('aria-label',place===2?'Segundo puesto':'Tercer puesto');
+        row.append(medal,person,el('strong',result));
+      }
+      card.append(row);
+    }
+    grid.append(card);
+  }
+  if(!grid.childElementCount)grid.append(el('p','Sin podios confirmados.','hint'));
+  return tribute;
+}
 function trophies(){
   const prizes=awards(standings);
   const assigned=prizes.filter(a=>a.winners.length).length;
@@ -679,11 +732,13 @@ function trophies(){
   const leaders=counts.filter(r=>r.n===counts[0].n);
   const scope=globalPage?'Histórico · '+(official(sets).map(s=>code(s.edition)).join(' + ')||'Ediciones cerradas'):
     code(current)+(current.status==='closed'?' · Resultados finales':' · Provisional');
-  const banner=box('hallBanner'),titles=box('hallTitle',el('small',scope),el('h2','Salón de la Fama'),
+  const banner=box('hallBanner'),titles=box('hallTitle',el('small',scope),el('h2',globalPage?'Trofeos globales':'Salón de la Fama'),
     el('div',assigned+' de '+prizes.length+' trofeos adjudicados'));
   const cup=box('hallCup');
   cup.innerHTML='<svg aria-hidden="true" viewBox="0 0 140 140"><defs><linearGradient id="metal"><stop stop-color="#90622a"/><stop offset=".32" stop-color="#fff0b0"/><stop offset=".63" stop-color="#d89c46"/><stop offset="1" stop-color="#ffdf91"/></linearGradient></defs><g stroke="url(#metal)" fill="none"><path d="M70 1 139 70 70 139 1 70Z M70 9 131 70 70 131 9 70Z" opacity=".45"/><circle cx="70" cy="70" r="52"/><path stroke-width="5" d="M49 42H29Q32 69 57 73M91 42h20Q108 69 83 73"/></g><path fill="url(#metal)" d="M41 30h58l-7 32Q89 76 74 83v10l14 7H52l14-7V83Q51 76 48 62zM49 104h42v6H49z"/><path fill="#342819" d="M70 38l12 18-12 17-12-17z"/><path fill="#6fe5e3" d="M70 45l7 11-7 10-7-10z"/></svg>';
-  banner.append(cup,titles);
+  if(globalPage)content.append(hallPodiums(cup));
+  else banner.append(cup);
+  banner.append(titles);
   if(assigned){
     const faces=box('hallFaces'),names=box('hallNames');
     for(const {p} of leaders){

@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 3.1.1d · 29 de diciembre de 2026**
+**Versión 3.1.1e · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -223,13 +223,20 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1d cuenta con 38 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1e cuenta con 38 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ### Encuadre del banner de perfil
 
 En `dashboard.css`, cada regla de tipo `dialog .cover>img[title="Sett"]` indica la posición de la cara en la imagen original. Las variables `--fx` y `--fy` son fracciones entre 0 y 1 medidas desde la izquierda y desde arriba. Por ejemplo, si el centro de la cara está al 60 % del ancho y al 15 % de la altura, usa `--fx:.60;--fy:.15`. Para añadir otro campeón, copia una regla y sustituye el nombre por su identificador de Data Dragon. Los demás usan un encuadre general que prioriza la zona superior.
 
 ## Historial de cambios
+
+### 3.1.1e
+
+- En [Histórico Global → Salón de la Fama](archive.html#fama), los podios de las ediciones cerradas aparecen antes de los trofeos globales, de la más reciente a la más antigua.
+- Cada ganador aparece con su cuenta y la ilustración de su campeón más jugado. El podio muestra el rango final en SC1 y los LP ganados en SC2. SC3 se incorporará cuando figure como cerrado y tenga resultados completos.
+- Pulsa un jugador para abrir su ficha histórica o «Clasificación» para consultar los resultados de esa edición. Los filtros de trofeos no afectan a los podios.
+- El cambio se limita al Histórico. Las tarjetas se apilan en móvil.
 
 ### 3.1.1d
 
