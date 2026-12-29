@@ -824,10 +824,7 @@ body{isolation:isolate}
 }
 @media(prefers-reduced-motion:no-preference){
   .vivid .legacyCrown{animation:condalEnter var(--enter) var(--ease-out)}
-  .vivid .legacyGold>img{transition:transform var(--enter) var(--ease-out)}
-  @media(hover:hover) and (pointer:fine){
-    .vivid .legacyGold:hover>img{transform:scale(1.035);transform-origin:50% 20%}
-  }
+
 }
 
 /* El palmarés permanece legible sin depender del contraste de cada splash. */
@@ -893,25 +890,50 @@ body{isolation:isolate}
 }
 /* Solo tres columnas y solo con ratón. En táctil se usa el desplegable nativo. */
 @media(min-width:1060px) and (hover:hover) and (pointer:fine){
-  .legacyGrid:has(>.legacyEdition:first-child:is(:hover,:focus-within)){grid-template-columns:1.32fr .84fr .84fr}
-  .legacyGrid:has(>.legacyEdition:nth-child(2):is(:hover,:focus-within)){grid-template-columns:.84fr 1.32fr .84fr}
-  .legacyGrid:has(>.legacyEdition:nth-child(3):is(:hover,:focus-within)){grid-template-columns:.84fr .84fr 1.32fr}
+  /* Las tres pistas deben tener la misma sintaxis en reposo y al ampliar.
+     Cambiar de repeat() a fr explícitos provoca un salto en Chromium. */
+  .legacyGrid{
+    --podium-time:680ms;
+    --podium-curve:cubic-bezier(.33,.04,.22,1);
+    --extra:clamp(60px,5.5vw,84px);
+    grid-template-columns:1fr 1fr 1fr;
+    padding-bottom:var(--extra);
+  }
+  .legacyGrid:has(>.legacyEdition:first-child:hover),
+  .legacyGrid:not(:has(>.legacyEdition:hover)):has(>.legacyEdition:first-child:focus-within){grid-template-columns:1.32fr .84fr .84fr}
+  .legacyGrid:has(>.legacyEdition:nth-child(2):hover),
+  .legacyGrid:not(:has(>.legacyEdition:hover)):has(>.legacyEdition:nth-child(2):focus-within){grid-template-columns:.84fr 1.32fr .84fr}
+  .legacyGrid:has(>.legacyEdition:nth-child(3):hover),
+  .legacyGrid:not(:has(>.legacyEdition:hover)):has(>.legacyEdition:nth-child(3):focus-within){grid-template-columns:.84fr .84fr 1.32fr}
+  /* La fila conserva su tamaño. Solo el splash gana altura, sin estirar los textos. */
+  .legacyEdition{block-size:100%}
+  :is(.legacyEdition:hover,.legacyGrid:not(:has(>.legacyEdition:hover))>.legacyEdition:focus-within){block-size:calc(100% + var(--extra))}
   .legacyEdition:hover::after{opacity:1}
-  
-  
+  .legacyGold{flex:1 0 auto}
+  .legacyGold>img{transform-origin:50% 20%}
+  .legacySeason{flex:none}
   .legacyBar h3{font-size:20px}
   .legacyBar a{font-size:11px}
   .legacyRunner .id{font-size:16px;padding:3px}
   .legacyRunner .id img,.legacyMedal{width:26px;height:26px}
   .legacyFocus{display:none}
-  .legacyEdition:is(:hover,:focus-within) .legacyPick{visibility:hidden}
-  .legacyEdition:is(:hover,:focus-within) .legacyPeek{display:flex;position:absolute;inset:auto 0 0;padding:12px 5%;background:#041424ed;color:white;border-top:1px solid #ffd57760}
+  .legacyEdition .legacyPeek{
+    display:flex;position:absolute;inset:auto 0 0;padding:12px 5%;background:#041424ed;
+    color:white;border-top:1px solid #ffd57760;pointer-events:none;
+    opacity:0;transform:translateY(12px);visibility:hidden
+  }
   .legacyPeek b{color:#ffdc8c}
+  :is(.legacyEdition:hover,.legacyGrid:not(:has(>.legacyEdition:hover))>.legacyEdition:focus-within) .legacyPick{opacity:0}
+  :is(.legacyEdition:hover,.legacyGrid:not(:has(>.legacyEdition:hover))>.legacyEdition:focus-within) .legacyPeek{opacity:1;transform:none;visibility:visible}
   @media(prefers-reduced-motion:no-preference){
-    .legacyEdition:is(:hover,:focus-within){transform:translateY(-4px)}
-    .legacyGrid{transition:grid-template-columns .36s cubic-bezier(.22,.75,.22,1)}
-    .legacyEdition:is(:hover,:focus-within) .legacyGold>img{transform:scale(1.05)}
-    .legacyEdition,.legacyGold>img{transition:transform .32s ease-out}
-    .legacyEdition::after{transition:opacity .28s}
+    .legacyGrid{transition:grid-template-columns var(--podium-time) var(--podium-curve)}
+    .legacyEdition{transition:block-size var(--podium-time) var(--podium-curve)}
+    :is(.legacyEdition:hover,.legacyGrid:not(:has(>.legacyEdition:hover))>.legacyEdition:focus-within) .legacyGold>img{transform:scale(1.045)}
+    .legacyGold>img{transition:transform var(--podium-time) var(--podium-curve)}
+    .legacyEdition::after{transition:opacity .4s ease}
+    .legacyPick{transition:opacity .22s ease .14s}
+    :is(.legacyEdition:hover,.legacyGrid:not(:has(>.legacyEdition:hover))>.legacyEdition:focus-within) .legacyPick{transition-delay:0s}
+    .legacyEdition .legacyPeek{transition:opacity .22s,transform .28s,visibility 0s .28s}
+    :is(.legacyEdition:hover,.legacyGrid:not(:has(>.legacyEdition:hover))>.legacyEdition:focus-within) .legacyPeek{transition-delay:.18s,.18s,0s}
   }
 }
