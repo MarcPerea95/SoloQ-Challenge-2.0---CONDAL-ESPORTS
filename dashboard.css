@@ -1067,6 +1067,14 @@ article .scroll {
   max-height: 300px;
   overflow: auto;
 }
+/* El margen interior protege las cifras incluso con barras superpuestas en móvil. */
+[data-global] .honor details[open] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) var(--panel);
+}
+[data-global] .honor details[open] .honorRow {
+  padding-inline-end: 16px;
+}
 .honor details[open] summary {
   position: sticky;
   top: 0;

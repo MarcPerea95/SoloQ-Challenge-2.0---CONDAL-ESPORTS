@@ -1,9 +1,13 @@
-# Condal Esports · SoloQ Challenge 3.2.1
+# Condal Esports · SoloQ Challenge 3.2.2
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+
+## Actualización 3.2.2 · Trofeos del Histórico global
+
+Las clasificaciones desplegables dejan 16 px entre las cifras y el borde de desplazamiento. La barra usa los colores del tema y un grosor reducido en navegadores compatibles. Las ediciones individuales conservan su diseño. Para actualizar desde 3.2.1 sustituye únicamente `dashboard.css` y `README.md` en la raíz.
 
 ## Actualización 3.2.1 · Participación en SC2
 
