@@ -28,3 +28,34 @@ test('SC1 y SC2 funcionan con los CSV incluidos, sin Google Sheets',async t=>{
   assert.equal(events.length,3228);
   assert.equal(events.filter(e=>e.type==='KILL').length,1508);
 });
+
+test('El histórico separa propietarios, ediciones y nombres presentes solo en Ranking',async t=>{
+  const {current}=await import('../js/config.js');
+  const {official}=await import('../js/seasons.js');
+  t.mock.method(globalThis,'fetch',async url=>new Response(await readFile(new URL(url))));
+  const sets=await Promise.all(archive.map(dataset));
+  const history=roster(official([...sets,{edition:current}]),true);
+  const expected={
+    iker:[139,'Makinoide#SPAIN','Raeijin#EUW'],
+    dugun:[166,'Dugunsito#LGA','Käsilllas#EUW'],
+    laion:[121,'BarbAhridaddy#SPAIN','Laionsito#EUW'],
+    sito:[101,'Perro Sanchez#GEY','MrMai#PRO'],
+    marc:[158,'FableD0t#EUW','FableDot#EUW'],
+    maki:[81,'Maki#14030'],juanjo:[49,'JuanchoCasalobas#BRO'],laia:[33,'JustRakan#koala']
+  };
+  assert.equal(history.length,8);
+  for(const p of history){
+    const [games,...names]=expected[p.id];
+    assert.equal(p.games,games);
+    assert.deepEqual(p.accounts,new Set(names));
+  }
+  assert.equal(roster([sets[1]]).find(p=>p.id==='juanjo').accounts.has('Overhaul#BRO'),true);
+  const owners=new Map();
+  for(const edition of [...archive,current])for(const a of edition.accounts){
+    if(a.rankingOnly)continue;
+    assert.match(a.puuidHash,/^[a-f0-9]{64}$/);
+    if(owners.has(a.puuidHash))assert.equal(owners.get(a.puuidHash),a.playerId);
+    owners.set(a.puuidHash,a.playerId);
+  }
+  assert.equal(owners.size,18);
+});

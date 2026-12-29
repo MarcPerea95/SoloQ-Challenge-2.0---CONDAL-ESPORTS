@@ -114,7 +114,7 @@ export function roster(sets,globalPage=false){
         entry.gamesList.push(...set.games.filter(g=>g.player===id));
         entry.editions.add(set.edition.id);
       }
-      entry.accounts.add(a.riotId||a.gameName||a.accountId);
+      if(!globalPage||!a.rankingOnly)entry.accounts.add(a.riotId||a.gameName||a.accountId);
       entry.icon=rank?.profileIconId||a.profileIconId||entry.icon;
       if(rank && (!entry.rank||compare(rank,entry.rank)<0)) entry.rank=rank;
       people.set(id,entry);

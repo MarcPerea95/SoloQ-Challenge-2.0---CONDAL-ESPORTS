@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 2.9.10 · 29 de diciembre de 2026**
+**Versión 2.9.11 · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -60,6 +60,24 @@ La edición activa es la portada incluso antes del inicio. Los datos de prueba a
 
 La clasificación y las fichas usan el icono configurado en la cuenta mientras falte el de la captura de rango. Si la captura incluye un identificador de icono, tiene prioridad. Si la imagen no carga, aparecen las iniciales. La demo mantiene sus jugadores ficticios.
 
+### Cuentas y participaciones en el histórico
+
+El registro `owners` de [js/config.js](js/config.js) vincula 18 cuentas confirmadas con 10 personas entre las tres ediciones. Las listas de inscripción delimitan qué cuentas participan en cada una. SC1 y SC2 reúnen 13 cuentas confirmadas de ocho jugadores. Cada partida válida de un jugador cuenta como una participación.
+
+| Jugador | SC1 | SC2 | Participaciones válidas |
+| --- | --- | --- | ---: |
+| Dügün | Dugunsito#LGA | Käsilllas#EUW | 166 |
+| Iker | Makinoide#SPAIN | Raeijin#EUW | 139 |
+| Juanjo | JuanchoCasalobas#BRO | Solo ranking | 49 |
+| Laia | JustRakan#koala | — | 33 |
+| Laion | BarbAhridaddy#SPAIN | Laionsito#EUW | 121 |
+| Maki | — | Maki#14030 | 81 |
+| Marc | FableD0t#EUW | FableDot#EUW | 158 |
+| Sito | Perro Sanchez#GEY | MrMai#PRO | 101 |
+| **Total** | **556** | **292** | **848** |
+
+El ranking del SC2 conserva a Juanjo como `Overhaul#BRO` con cero partidas. El nombre se muestra en esa edición y queda fuera de las cuentas confirmadas del histórico hasta verificar su PUUID.
+
 ### Puntuación exclusiva del SC3
 
 ```text
@@ -110,9 +128,15 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 2.9.10 cuenta con 31 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 2.9.11 cuenta con 32 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ## Historial de cambios
+
+### 2.9.11
+
+- Unificado el registro de propietarios para SC1, SC2 y SC3. Se mantiene la clasificación independiente de cada edición.
+- Separados los nombres que figuran únicamente en el ranking de las cuentas confirmadas del histórico.
+- Añadida una prueba de regresión para verificar las cuentas, los totales por jugador y la exclusión del SC3 activo.
 
 ### 2.9.10
 
