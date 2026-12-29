@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 2.9.12 · 29 de diciembre de 2026**
+**Versión 3.1.0 · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -122,6 +122,74 @@ El SC3 admite partidas iniciadas desde el 7 de enero de 2027 a las 00:00 hasta a
 
 El histórico agrupa por `playerId` y solo acumula ediciones cerradas. Suma contadores, recalcula ratios desde los totales, conserva máximos con su edición y muestra el mejor rango de cierre. Los datos ausentes se indican como N/D o con avisos de cobertura parcial. La comparativa de ediciones puede mostrar el SC3 por separado mientras esté activo.
 
+## Versión 3.1.0 · Actualización unificada
+
+Reúne en una sola entrega las cinco mejoras previstas entre 3.1 y 3.5. Instala el parche sobre la **3.0.0 completa**, conserva `js/motion.js` y copia el nuevo módulo `js/highlights.js` junto a `js/challenge.js`. Las rutas y las fuentes de datos permanecen iguales.
+
+### Recorrido de prueba
+
+1. Abre [la demo](http://localhost:8000/?demo). El fondo usa líneas geométricas y partículas con una entrada finita. El modo suave y la preferencia de movimiento reducido desactivan esa animación.
+2. Prueba **Simular hitos** y **Simular final**. Los botones generan ejemplos ficticios. El de adelantamientos sigue disponible. Ninguno modifica los resultados.
+3. En una pantalla de hasta 760 px, abre una tarjeta de la clasificación con la flecha. Pulsa el nombre para consultar la ficha completa. La tabla de Estadísticas conserva el orden por columnas.
+4. En la ficha, abre **Estadísticas → Evolución**. Elige winrate acumulado, daño por minuto, CS por minuto o asesinatos. Pulsa el gráfico o usa el deslizador con ratón, tacto o teclado para seleccionar una partida. El eje horizontal indica el orden de las partidas. Los datos ausentes interrumpen la línea. En el histórico se identifica la edición y se avisa si el orden dentro de un día es aproximado.
+5. Consulta [SC1](http://localhost:8000/?sc=c1) y [SC2](http://localhost:8000/?sc=c2) para ver el ganador real. Pulsa el nombre para abrir su ficha o **Repetir** para volver a ver la presentación.
+
+### Reglas de los hitos
+
+El primer conjunto de datos válido establece la referencia de la sesión. Las siguientes lecturas válidas del SC3 activo permiten mostrar en Clasificación los últimos hitos detectados. Recargar la página reinicia la referencia. Los avisos se pueden cerrar.
+
+- **Ascenso de liga** requiere dos capturas de rango confirmadas con fecha creciente y un cambio a una liga superior. La salida provisional queda excluida. Hace falta conectar la fuente de rangos del SC3.
+- **Pentakill** cuenta las pentakills de partidas nuevas para esa persona.
+- **Récord personal** requiere superar el máximo anterior de asesinatos en una partida de la edición con datos completos.
+- **Cierre** requiere una edición marcada como cerrada y todos los puestos disponibles. La presentación utiliza los primeros puestos oficiales, incluidos los empates. El reloj no proclama al ganador.
+
+Los gráficos se generan con SVG y datos de partidas ya disponibles. No se estiman cambios de LP por partida. Se conservan el alojamiento estático y el coste adicional de 0 €.
+
+## Fase 3 · Movimiento y profundidad
+
+Solo para instalar la versión base 3.0.0, aplica su parche sobre **2.9.12**. Sube juntos `dashboard.css`, `js/challenge.js`, el nuevo módulo `js/motion.js` y este README. El navegador importa el módulo desde la misma carpeta que `challenge.js`. Los HTML, las rutas de navegación y el contrato de datos se conservan. Todo se ejecuta en el navegador con coste adicional de 0 €.
+
+### Qué probar primero
+
+En [la clasificación de demostración](http://localhost:8000/?demo#clasificacion), pulsa la flecha junto a un jugador para consultar KDA, daño/min, CS/min y visión/partida. Puedes desplegar varias filas. El nombre abre la ficha completa. En escritorio, desplaza el ratón sobre el podio y luego consulta **Trofeos** y **Comparar**. Las cifras y barras se presentan al entrar en la zona visible.
+
+### Auditoría de la 2.9.12 y cambios por capas
+
+| Prioridad | Hallazgo | Cambio |
+| --- | --- | --- |
+| 1 | Filtros, sombras y fondos ligados al puntero añadían trabajo de pintura | En `dashboard.css` el relieve usa movimiento corto y una capa de luz fija con opacidad. Se retiró el desenfoque del fondo del diálogo. |
+| 2 | Una transición general afectaba también a contenedores con columnas o controles fijos | Las transiciones se aplican al contenido de las pestañas, las barras y los elementos visibles. Se mantiene la capa nativa de `dialog`. |
+| 3 | Las filas exigían abrir toda la ficha y los detalles se cerraban de golpe | `js/challenge.js` crea el resumen, mantiene la navegación y delega apertura y cierre al módulo de movimiento. |
+| 4 | Las entradas y los contadores empezaban al pintar la vista, incluso fuera de pantalla | `js/motion.js` usa IntersectionObserver para iniciar las entradas y MutationObserver para registrar los elementos que sustituyen los filtros. Los contadores conservan su valor accesible y reservan el ancho final. |
+| 5 | Arrastre del mapa y consulta de geometría repetidos en cada movimiento | El mapa lee el tamaño al comenzar el gesto. Tanto el arrastre como el parallax agrupan movimientos mediante requestAnimationFrame. |
+
+### Ajustes de movimiento
+
+Los tiempos principales están en `:root` de `dashboard.css`. Conserva las unidades en milisegundos porque `js/motion.js` lee esos valores al iniciar y al cruzar el umbral de pantalla o puntero.
+
+| Variable | Escritorio | Hasta 760 px o puntero grueso | Uso |
+| --- | ---: | ---: | --- |
+| `--tap` | 130 ms | 110 ms | Pulsación y salida |
+| `--shift` | 220 ms | 170 ms | Despliegue, selección y respuesta al puntero |
+| `--enter` | 360 ms | 240 ms | Entrada de ficha y tarjetas |
+| `--sweep` | 680 ms | 420 ms | Barras y destellos |
+
+- Curvas de entrada y salida respectivas `cubic-bezier(.2,.8,.25,1)` y `cubic-bezier(.4,0,1,1)`.
+- Profundidad local de imagen base, efectos (1), texto (2), borde (3), menú (5) y cierre (6). El diálogo modal usa la capa superior del navegador.
+- La apertura reserva el espacio una vez y anima el interior. El cierre libera el espacio al terminar. El texto y las barras conservan su estado final si el usuario reduce el movimiento.
+- Presupuesto móvil por lote de entradas de IntersectionObserver de hasta 3 tarjetas o filas y 4 barras. Hasta 6 partículas por ráfaga y 4 pulsos por avance del mapa. Los contadores interpolados escriben como máximo unas 25 veces por segundo, además del valor final.
+- Parallax limitado a ±9 px en horizontal y ±5 px en vertical con ratón, puntero fino, hover y al menos 900 px. El podio conserva su iluminación fija. No se añaden escuchas de scroll ni bucles ambientales permanentes.
+- Se reserva espacio para las imágenes. Los retratos pequeños usan carga diferida y las ilustraciones de cabecera se solicitan al crear la vista. No se añade canvas ni una librería de animación.
+
+### Prueba local de interacción y rendimiento
+
+1. Arranca el servidor de **Inicio rápido** y abre la demo. Recarga con Ctrl+F5 después de sustituir los archivos. En Red, comprueba que `js/motion.js` responde correctamente.
+2. En Chrome o Edge, abre DevTools con F12 y activa la barra de dispositivos con Ctrl+Mayús+M. Selecciona un dispositivo táctil y prueba a 320 y 390 px en vertical. Comprueba también un ancho de 768 px y escritorio a 1366 px.
+3. En **Performance / Rendimiento**, selecciona ralentización de CPU de 4× en los ajustes de captura. Graba al expandir y cerrar una fila, abrir una ficha al primer toque, cambiar de pestaña, ordenar estadísticas y desplegar un trofeo. Comprueba que los nombres permanecen visibles al desplazar la tabla lateralmente.
+4. Amplía el mapa y arrastra. Inicia y pausa la reproducción. Comprueba que se conservan los filtros. En la grabación, revisa las tareas largas, los fotogramas perdidos y los recálculos de diseño repetidos durante el gesto.
+5. Con el menú de comandos de DevTools, abre **Rendering / Renderizado** y emula `prefers-reduced-motion: reduce`. Comprueba que se puede navegar, abrir y cerrar sin animación. Vuelve a la preferencia normal y prueba **Efectos suaves**, tema claro, Tab, Enter y Escape.
+6. Repite con SC1, SC2 e Histórico global. Para comprobar los retratos remotos se necesita acceso a Data Dragon. La emulación permite detectar fallos de interacción, pero la fluidez final depende del dispositivo físico.
+
 ## Publicación y mantenimiento
 
 Sube el contenido completo del proyecto a la raíz que publiques en GitHub Pages. Conserva la estructura de carpetas y las mayúsculas de los nombres. Si publicas desde una rama con el proyecto en la raíz, selecciona esa rama y `/(root)` en **Settings → Pages**. Comprueba la portada, el histórico y la demo desde la URL publicada.
@@ -131,15 +199,29 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | Archivo | Responsabilidad |
 | --- | --- |
 | [index.html](index.html) y [archive.html](archive.html) | Portada de edición e histórico |
+| [js/highlights.js](js/highlights.js) | Series de rendimiento, hitos y comprobaciones de cierre |
+| [js/motion.js](js/motion.js) | Entradas en pantalla, expansiones, parallax y límites de movimiento |
 | [js/challenge.js](js/challenge.js) | Interfaz, navegación, filtros, fichas y animaciones |
 | [js/config.js](js/config.js) | Ediciones, cuentas, fuentes, fechas y versión de Data Dragon |
 | [js/io.js](js/io.js) y [js/core.js](js/core.js) | Lectura, validación y cálculos estadísticos |
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 2.9.12 cuenta con 32 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.0 cuenta con 36 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ## Historial de cambios
+
+### 3.1.0
+
+- Incorporados el fondo ambiental, las tarjetas móviles y los gráficos interactivos por jugador.
+- Añadidas celebraciones de récords, pentakills, ascensos y primer puesto compartido o individual.
+- Añadidas cuatro pruebas de regresión para series, hitos, ausencias y cierre.
+
+### 3.0.0
+
+- Comienza la fase 3 con resúmenes desplegables en la clasificación, transiciones de cierre y entradas según visibilidad.
+- Añadidos parallax limitado a escritorio y límites de efectos en móvil. Optimizada la actualización de contadores, imágenes y mapa.
+- Se mantienen los modos suave, intenso y de movimiento reducido, las rutas y las reglas de puntuación.
 
 ### 2.9.12
 
