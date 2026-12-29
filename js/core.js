@@ -49,6 +49,7 @@ const columns={
   structures:'Structure Dmg'
 };
 export function normalize(rows, edition, lookup) {
+  let remakes=0;
   const seen = new Map(), conflicts = new Set(), issues = [];
   for (const r of rows) {
     const account = lookup(r);
@@ -59,6 +60,11 @@ export function normalize(rows, edition, lookup) {
     const seconds = number(r.durationSeconds) ?? Math.round(number(r.Time)*60);
     const result = String(r.Result).toUpperCase();
     const id = r.MatchID;
+    if(id && account && eligible(time,edition) && (String(r.isRemake).toUpperCase()==='TRUE' ||
+        (seconds>0 && seconds<(edition.minSeconds??0)))){
+      remakes++;
+      continue;
+    }
     if (!id || !account || !eligible(time,edition) || !seconds ||
         seconds < (edition.minSeconds ?? 0) || !['TRUE','FALSE'].includes(result) ||
         String(r.isRemake).toUpperCase()==='TRUE') {
@@ -82,7 +88,7 @@ export function normalize(rows, edition, lookup) {
     } else seen.set(key,game);
   }
   for (const key of conflicts) { seen.delete(key); issues.push(key); }
-  return {games:[...seen.values()], issues};
+  return {games:[...seen.values()], issues,remakes};
 }
 
 export const closed = editions => editions.filter(e=>e.status==='closed');

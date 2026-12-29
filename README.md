@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 3.1.1b · 29 de diciembre de 2026**
+**Versión 3.1.1c · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -207,13 +207,19 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1b cuenta con 37 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1c cuenta con 37 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ### Encuadre del banner de perfil
 
 En `dashboard.css`, cada regla de tipo `dialog .cover>img[title="Sett"]` indica la posición de la cara en la imagen original. Las variables `--fx` y `--fy` son fracciones entre 0 y 1 medidas desde la izquierda y desde arriba. Por ejemplo, si el centro de la cara está al 60 % del ancho y al 15 % de la altura, usa `--fx:.60;--fy:.15`. Para añadir otro campeón, copia una regla y sustituye el nombre por su identificador de Data Dragon. Los demás usan un encuadre general que prioriza la zona superior.
 
 ## Historial de cambios
+
+### 3.1.1c
+
+- Reparación del despliegue de GitHub Pages. Se recuperan `js/motion.js`, `assets/Gwen.jpg` y `assets/Syndra.jpg`. Se sincronizan `index.html` y `js/core.js` con 3.1.1b.
+- Si solo funcionan los enlaces entre páginas, comprueba en Red que los módulos de `js/` responden con HTTP 200 y conservan la capitalización de los nombres. Después revisa `index.html?demo` y `archive.html`.
+- El proyecto completo tiene 103 archivos. Al subirlo por la interfaz web, divide la carga en varias tandas. Para aplicar el parche, sube el contenido descomprimido en la raíz y respeta las subcarpetas.
 
 ### 3.1.1b
 
