@@ -1,6 +1,6 @@
 # Condal Esports · SoloQ Challenge
 
-**Versión 3.1.1j · 29 de diciembre de 2026**
+**Versión 3.1.2a · 29 de diciembre de 2026**
 
 Panel de resultados del torneo online de League of Legends de Condal Esports. Permite seguir la clasificación, consultar fichas de jugadores y comparar ediciones. La web es estática y funciona en GitHub Pages sin compilación ni servidor propio.
 
@@ -125,7 +125,7 @@ Edita [js/config.js](js/config.js) y verifica estos campos antes de publicar res
 
 La extracción de Riot se realiza fuera de esta web. Publica únicamente los datos que puedan ser públicos. Revisa los CSV, las hojas enlazadas y el historial de Git antes de hacer público el repositorio. Mantén las claves de API, credenciales y PUUID sin anonimizar fuera del repositorio.
 
-La actualización automática se programa cada cinco minutos en las vistas compatibles, con la pestaña visible y la ficha cerrada. Los adelantamientos comparan lecturas válidas de la misma sesión con los mismos jugadores clasificados. Recargar la página reinicia esa comparación.
+En el Challenge individual, la actualización automática se programa cada cinco minutos en las vistas compatibles, con la pestaña visible y la ficha cerrada. Los adelantamientos comparan lecturas válidas de la misma sesión con los mismos jugadores clasificados. Recargar la página reinicia esa comparación.
 
 ### Cierre e histórico
 
@@ -134,9 +134,18 @@ El SC3 admite partidas iniciadas desde el 7 de enero de 2027 a las 00:00 hasta a
 1. Espera a que terminen las últimas partidas válidas y vuelve a consultar sus resultados.
 2. Verifica el rango tras la última partida válida de cada cuenta. Una captura diaria puede incluir partidas posteriores al cierre. Marca `final=TRUE` solo tras validar la captura.
 3. Guarda los CSV definitivos en [data/archive](data/archive), actualiza sus rutas y conserva `singleAccount`, los rangos iniciales y el ajuste de 400 puntos.
-4. Cambia `current.status` a `'closed'` y comprueba el histórico. El fin de la cuenta atrás por sí solo no incorpora la edición.
+4. Cambia `current.status` a `'closed'` y comprueba el histórico. El fin de la cuenta atrás por sí solo no confirma el podio.
 
-El histórico agrupa por `playerId` y solo acumula ediciones cerradas. Suma contadores, recalcula ratios desde los totales, conserva máximos con su edición y muestra el mejor rango de cierre. Los datos ausentes se indican como N/D o con avisos de cobertura parcial. La comparativa de ediciones puede mostrar el SC3 por separado mientras esté activo.
+### Histórico dinámico · SC1 + SC2 + SC3
+
+El CSV público de Histórico se configura en `historyURL` en `js/history.js`. Cada fila representa un campeón y un jugador en una edición. Se leen `Champ - Player`, `SOLOQChallenge` (SQC 1, SQC 2 o SQC 3), los contadores y `Time` en minutos decimales. Conserva los nombres de jugador de `js/config.js` y agrupa cada combinación una sola vez. Las columnas separadoras vacías y las filas de plantilla sin identificación no cuentan.
+
+El 7 de enero de 2027 a las 00:00 peninsulares, el SC3 pasa de «Pendiente de inicio» a «En curso» y empieza a sumar. Tras el 31 de enero permanece pendiente de cierre hasta confirmar los resultados. El podio y el mejor rango de cierre requieren una edición cerrada.
+
+- El Histórico consulta Sheets al cargar, al cambiar de fase y cada minuto durante el torneo (cada cinco minutos fuera de él). Si la página está oculta o hay una ficha abierta, comprueba si corresponde actualizar al volver o cerrar la ficha. Google Sheets puede tardar en publicar los cambios. Al inicio se puede consultar el archivo provisional. Si falla la descarga, se indica el uso de la última lectura de la sesión o de los registros individuales. La demo conserva sus datos ficticios.
+- El resumen, las fichas, las comparativas, los campeones y los trofeos estadísticos agrupan por `playerId`. Se suman contadores y se recalculan tasas a partir de sus denominadores. Los campos ausentes quedan como N/D.
+- Partidas, evolución, rachas y forma reciente requieren registros individuales. El agregado no contiene fechas de inicio ni duraciones individuales. Valida en origen las fechas, los remakes y las cuentas antes de publicar. El 29 de diciembre la hoja sumaba 868 participaciones frente a 848 en DATA tras filtrar 15 remakes de SC1 y 5 de SC2.
+- Retira las filas de prueba de SC3 antes de sustituirlas por resultados reales. La web ignora todas las filas de SC3 antes del inicio. A partir del 7 de enero, acepta el contenido publicado de SC3, aunque coincida con SC2. Filtra en origen por fecha de inicio de partida y conserva las que empiecen antes del cierre aunque terminen después. Si se mezclan pruebas y resultados reales en una misma fila, el CSV no permite separarlos.
 
 ## Versión 3.1.0 · Actualización unificada
 
@@ -223,13 +232,24 @@ Para aplicar un parche, extrae sus archivos sobre la versión indicada respetand
 | [js/seasons.js](js/seasons.js) y [js/score.js](js/score.js) | Clasificación, trofeos, demo y diferencial de elo |
 | [challenge.css](challenge.css) y [dashboard.css](dashboard.css) | Diseño adaptable, temas y movimiento |
 
-Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.1j cuenta con 38 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
+Para ejecutar las pruebas desde la raíz con Node.js 22 o superior, usa `node --test`. La versión 3.1.2a cuenta con 45 pruebas superadas. Se comprobó la interfaz en Chromium a 320, 390, 768 y 1366 píxeles. Queda pendiente validar la fluidez en móviles físicos y los adelantamientos con datos reales.
 
 ### Encuadre del banner de perfil
 
 En `dashboard.css`, cada regla de tipo `dialog .cover>img[title="Sett"]` indica la posición de la cara en la imagen original. Las variables `--fx` y `--fy` son fracciones entre 0 y 1 medidas desde la izquierda y desde arriba. Por ejemplo, si el centro de la cara está al 60 % del ancho y al 15 % de la altura, usa `--fx:.60;--fy:.15`. Para añadir otro campeón, copia una regla y sustituye el nombre por su identificador de Data Dragon. Los demás usan un encuadre general que prioriza la zona superior.
 
 ## Historial de cambios
+
+### 3.1.2a
+
+- El Histórico excluye las pruebas por fecha de lectura. Tras el inicio se actualizan todas las vistas estadísticas cada minuto. El podio requiere el cierre oficial.
+- Una caída de Sheets no reactiva los datos de prueba descargados antes del inicio. Si los resultados siguen iguales se conserva la selección en pantalla.
+- Sobre la 3.1.2, sustituye `archive.html`, `js/challenge.js`, `js/history.js`, `tests/history.test.js` y `README.md`.
+
+### 3.1.2
+
+- Integración del Histórico de Google Sheets y estado visible de SC3 en todas las pestañas. Se conservan las clasificaciones y los podios oficiales.
+- Para actualizar desde 3.1.1j, copia `archive.html`, `dashboard.css`, `js/challenge.js`, `js/seasons.js`, el nuevo `js/history.js`, `tests/history.test.js` y `README.md`. Respeta las carpetas del ZIP.
 
 ### 3.1.1j
 

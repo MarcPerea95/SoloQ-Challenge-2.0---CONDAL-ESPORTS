@@ -6,12 +6,21 @@ import {stats} from './core.js';
 
 import {champions} from './catalog.js';
 import {countdown} from './timer.js';
-import {matchOrder,sections,home,editions,short,demo,dataset,roster,byChampion,official,awards,eventsFor} from './seasons.js?v=3.1.1h';
+import {matchOrder,sections,home,editions,short,demo,dataset,roster,byChampion,official,awards,eventsFor} from './seasons.js?v=3.1.2';
+import {historyURL,phase,readHistory,totals,historyPicks,applyHistory} from './history.js?v=3.1.2a';
+
+let aggregate=null,lastRead=0,lastSignature='';
+function historyHeader(){
+  const state=phase(current);
+  $('.date').replaceChildren(editions.map(code).join(' + '),
+    el('span',code(current)+' · '+state,'historyPhase'+(state==='En curso'?' live':'')));
+}
+
 
 const $=q=>document.querySelector(q);
 const params=new URLSearchParams(location.search);
 const globalPage=document.body.hasAttribute('data-global');
-const current=editions.find(e=>e.id===params.get('sc'))??home;
+const current=globalPage?editions.find(e=>e.id==='c3')??home:editions.find(e=>e.id===params.get('sc'))??home;
 const useDiff=!globalPage&&usesDifferential(current);
 const sc2=!globalPage&&current.id==='c2';
 const rankCaption=current.status==='closed'?'Rango final':'Rango actual';
@@ -158,6 +167,14 @@ const groups={
 let category='Resumen',mode='total';
 function metric(p,key,group,unit){
   if(group==='Resumen')return p[key];
+  if(p.summary){
+    if(Object.hasOwn(p.summary,key)){
+      const n=p.summary[key];
+      if(n==null)return null;
+      return unit==='game'?n/p.games:unit==='minute'?(p.minutes?n/p.minutes:null):n;
+    }
+    if(p.games!==p.gamesList.length)return null;
+  }
   if(!p.games||p.gamesList.some(g=>g[key]==null))return null;
   const sum=p.gamesList.reduce((n,g)=>n+g[key],0);
   if(unit==='game')return sum/p.games;
@@ -303,7 +320,7 @@ function profileStats(p){
   return block;
 }
 function recentForm(p){
-  if(!p.recent.length)return el('span','Sin partidas','hint');
+  if(!p.recent.length)return el('span',p.games?'Sin detalle':'Sin partidas','hint');
   const row=box('form');
   const last=p.gamesList.slice(-5);
   p.recent.forEach((value,i)=>{
@@ -532,7 +549,7 @@ function profile(p,selected='Resumen',direction=0){
     }
     const form=box('profileBox',box('statHead',el('h3','Forma reciente'),el('span',
       recent.length?recent.filter(g=>g.win).length+' V · '+recent.filter(g=>!g.win).length+' D':'')),
-      recent.length?trend:el('p','Sin partidas registradas','hint'),
+      recent.length?trend:el('p',p.games?'Sin detalle individual':'Sin partidas registradas','hint'),
       box('statPair',el('span','Mejor racha de victorias'),el('b',record)));
     const best=box('profileBox',el('h3','Más jugados'));
     for(const c of p.picks.slice(0,3)){
@@ -620,9 +637,9 @@ dialog.querySelector('form').onsubmit=e=>{e.preventDefault();dismiss();};
 dialog.oncancel=e=>{e.preventDefault();dismiss();};
 
 function summaryStats(){
-  const s=stats(games);
+  const s=aggregate?totals(aggregate):stats(games);
   return cards([['Participaciones',s.games],['Victorias',s.wins],['Winrate',pct(s.wr)],
-    ['Campeones',byChampion(games).length],['Asesinatos',s.kills],['Duración media',s.games?duration(Math.round(games.reduce((a,g)=>a+g.seconds,0)/s.games)):null]]);
+    ['Campeones',aggregate?historyPicks(aggregate).length:byChampion(games).length],['Asesinatos',s.kills],['Duración media',aggregate?(s.minutes?duration(Math.round(s.minutes*60/s.games)):null):s.games?duration(Math.round(games.reduce((a,g)=>a+g.seconds,0)/s.games)):null]]);
 }
 let leftId,rightId;
 function versus(){
@@ -713,8 +730,7 @@ function hallPodiums(cup){
     if(!championsOf(players,true).length){
       card.classList.add('legacyPending');
       const now=Date.now(),start=Date.parse(edition.start),end=Date.parse(edition.endExclusive);
-      const state=edition.status==='closed'?'Resultados pendientes':now<start?'Próxima edición':
-        now<end?'En competición':'Pendiente de cierre';
+      const state=edition.status==='closed'?'Resultados pendientes':phase(edition,now);
       const dates=new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'Europe/Madrid'});
       const period=start<end?dates.formatRange(start,end-1):'';
       const emblem=box('legacyEmblem');
@@ -764,9 +780,10 @@ function hallCup(){
 }
 function trophies(selected=''){
   // Cada ámbito recalcula sus premios sin cambiar las fichas del histórico.
-  const closed=globalPage?official(sets):[];
-  const edition=closed.find(set=>set.edition.id===selected);
+  const scopes=globalPage?sets:[];
+  const edition=scopes.find(set=>set.edition.id===selected);
   const participants=edition?roster([edition]):standings;
+  if(edition&&aggregate)applyHistory(participants,aggregate.filter(r=>r.edition===selected));
   const person=p=>identity(edition?standings.find(player=>player.id===p.id):p);
   const prizes=awards(participants);
   const assigned=prizes.filter(a=>a.winners.length).length;
@@ -774,7 +791,7 @@ function trophies(selected=''){
     .filter(r=>r.n).sort((a,b)=>b.n-a.n);
   // Los reconocimientos compartidos valen uno para cada ganador. No hay desempate.
   const leaders=counts.filter(r=>r.n===counts[0].n);
-  const scope=edition?'SoloQ '+edition.edition.name:globalPage?'Histórico · '+(closed.map(s=>code(s.edition)).join(' + ')||'Ediciones cerradas'):
+  const scope=edition?'SoloQ '+edition.edition.name:globalPage?'Histórico · '+(scopes.map(s=>code(s.edition)).join(' + ')||'Ediciones cerradas'):
     code(current)+(current.status==='closed'?' · Resultados finales':' · Provisional');
   const banner=box('hallBanner'),titles=box('hallTitle',el('small',scope),el('h2',globalPage?'Trofeos y logros':'Salón de la Fama'),
     el('div',assigned+' de '+prizes.length+' trofeos adjudicados'));
@@ -797,7 +814,7 @@ function trophies(selected=''){
   }
   if(globalPage){
     const scopeSelect=selector('Ámbito de los trofeos',[['','Histórico global'],
-      ...closed.map(s=>[s.edition.id,'SoloQ '+s.edition.name])],selected,id=>{
+      ...scopes.map(s=>[s.edition.id,'SoloQ '+s.edition.name])],selected,id=>{
         content.replaceChildren();
         trophies(id);
         content.querySelector('.hallFilters select').focus({preventScroll:true});
@@ -847,25 +864,26 @@ function trophies(selected=''){
   paint();
 }
 function historyCompare(){
-  const max=Math.max(1,...sets.map(s=>s.games.length));
+  const max=Math.max(1,...sets.map(s=>aggregate?totals(aggregate.filter(r=>r.edition===s.edition.id)).games||0:s.games.length));
   const wrap=box('editionCards');
   for(const edition of editions){
     const set=sets.find(s=>s.edition===edition||s.edition.id===edition.id);
     const link=el('a',code(edition)+' ↗');
     link.href=editionURL(edition);
-    const card=box('editionCard',link,el('small',edition.status==='closed'?'Finalizado':'Provisional · fuera del acumulado'));
+    const card=box('editionCard',link,el('small',phase(edition)));
     wrap.append(card);
-    if(!set?.games.length){card.append(el('p',!set&&edition.status!=='closed'?'Consultando datos…':'Sin partidas disponibles'));continue;}
-    if(!demo&&edition.status==='closed'&&!set.rankError){
+    const rows=aggregate?.filter(r=>r.edition===edition.id);
+    if(!(rows?rows.length:set?.games.length)){card.append(el('p','Sin partidas disponibles'));continue;}
+    if(!demo&&edition.status==='closed'&&set&&!set.rankError){
       const champions=championsOf(roster([set]),true);
       if(champions.length)card.append(el('p','Primer puesto · '+champions.map(p=>p.name).join(' / ')+
         (edition.id==='c2'?' · '+signed(champions[0].diff)+' LP':'')));
     }
-    const s=stats(set.games),picks=byChampion(set.games);
+    const s=rows?totals(rows):stats(set.games),picks=rows?historyPicks(rows):byChampion(set.games);
     const bar=el('i');
     bar.style.width=s.games/max*100+'%';
-    card.append(el('h3',s.games+' partidas'),box('track',bar),
-      cards([['Winrate',pct(s.wr)],['Jugadores',new Set(set.games.map(g=>g.player)).size],
+    card.append(el('h3',s.games+(s.games===1?' partida':' partidas')),box('track',bar),
+      cards([['Winrate',pct(s.wr)],['Jugadores',new Set((rows??set.games).map(g=>g.player)).size],
         ['Victorias',s.wins],['Derrotas',s.losses]]),el('small','Más jugado'));
     for(const c of picks.filter(c=>c.games===picks[0].games)) card.append(box('winner',champ(c.name),c.games+' partidas'));
   }
@@ -1110,7 +1128,7 @@ function render(){
     if(globalPage)content.append(el('p','Jugadores ordenados por su mejor rango de cierre.','hint'));
     if(!demo&&(globalPage||current.status==='closed')){
       const rule=globalPage||useDiff||analytics?'':'Orden por rango, división y LP de cierre. ';
-      content.append(el('p',rule+games.length+' partidas válidas.','hint'));
+      content.append(el('p',aggregate?totals(aggregate).games+' participaciones en la hoja histórica.':rule+games.length+' partidas válidas.','hint'));
       if(main&&sets[0]?.ranks.size){
         const diff=standings.filter(p=>p.rank?.officialGames!=null&&p.rank.officialGames!==p.games);
         if(diff.length){
@@ -1128,7 +1146,7 @@ function render(){
   if(route==='comparar')versus();
   if(route==='partidas')historyList();
   if(route==='mapa')combatMap();
-  if(route==='campeones')content.append(champsView(byChampion(games)));
+  if(route==='campeones')content.append(champsView(aggregate?historyPicks(aggregate):byChampion(games)));
 
 }
 // Los efectos se ejecutan en el navegador. Una actualización de Sheets no repite la entrada.
@@ -1239,12 +1257,13 @@ function navigate(){
     dialog.close();
     if(!globalPage) [...menu.children].forEach((a,i)=>a.href=editionURL(editions.at(-1-i)));
     if(globalPage){
+      if(sets.length){render();return;}
       refreshBoard();
       return;
     }
     render();
   });
-  if(globalPage){$('.countdown').hidden=true;return;}
+  if(globalPage){$('.countdown').hidden=true;historyHeader();return;}
   const number=editions.indexOf(current)+1;
   $('h1').replaceChildren('SoloQ Challenge ',el('em',['I','II','III'][number-1]??number));
   document.title='Condal Esports · '+current.name;
@@ -1329,9 +1348,33 @@ function previewMove(){
 
 async function refreshBoard(){
   const version=++revision;
-  // Solo la comparación entre ediciones necesita la fuente del torneo activo.
-  const scope=globalPage?editions.filter(e=>e.status==='closed'):[current];
-  const loaded=await Promise.allSettled(scope.map(dataset));
+  // Una petición iniciada antes del torneo no debe aceptar filas de prueba
+  // aunque la respuesta llegue después de medianoche.
+  const requestedAt=Date.now();
+  const scope=globalPage?editions.filter(e=>e.status==='closed'||(!demo&&phase(e,requestedAt)!=='Pendiente de inicio')):[current];
+  const live=globalPage&&!demo;
+  // Los CSV individuales solo aportan detalles y cierres. El resumen nunca se
+  // concatena con esas partidas, pues las mismas participaciones contarían dos veces.
+  const requests=scope.map(e=>{
+    const archived=live&&e.status==='closed'&&sets.find(s=>s.edition.id===e.id&&!s.rankError&&s.games.length);
+    return archived?Promise.resolve(archived):dataset(e);
+  });
+  const remote=live?fetch(historyURL,{cache:'no-store',signal:AbortSignal.timeout(15000)})
+      .then(response=>{if(!response.ok)throw Error('HTTP '+response.status);return response.text();})
+      .then(csv=>readHistory(csv,editions,requestedAt)).catch(()=>null):null;
+  const details=Promise.allSettled(requests);
+  // El archivo queda navegable aunque Sheets tarde en responder.
+  if(live&&!sets.length){
+    const local=await Promise.allSettled(requests.filter((_,i)=>scope[i].status==='closed'));
+    if(version!==revision)return;
+    sets=local.filter(r=>r.status==='fulfilled').map(r=>r.value);
+    games=sets.flatMap(s=>s.games);
+    standings=roster(sets,true);
+    $('#status').textContent='Consultando Sheets…';
+    $('#notice').textContent='Vista provisional del archivo local mientras se actualiza el histórico.';
+    render();
+  }
+  const [loaded,history]=await Promise.all([details,remote]);
   if(version!==revision)return;
   const errors=[];
   const available=[];
@@ -1341,27 +1384,46 @@ async function refreshBoard(){
     else{
       const cached=sets.find(s=>s.edition.id===edition.id);
       if(cached)available.push(cached);
-      else if(!globalPage&&edition.accounts.length)available.push({edition,games:[],names:players,ranks:new Map(),issues:[]});
+      else if(edition.accounts.length)available.push({edition,games:[],names:players,ranks:new Map(),issues:[]});
       const message=edition.status==='closed'&&!demo
         ?'No se pudo leer el archivo local. Comprueba data/archive/ · '+result.reason.message
         :result.reason.message;
       errors.push(code(edition)+' · '+message+(cached?' (datos anteriores)':''));
     }
   });
+  if(live){
+    if(history){
+      lastRead=Date.now();
+      aggregate=history;
+    }else{
+      // Conservar solo las filas ya validadas, nunca reinterpretar el CSV de pruebas.
+      errors.push(aggregate?'Histórico sin conexión · Última lectura '+new Date(lastRead).toLocaleTimeString('es-ES'):
+        'Histórico no disponible · Se muestran las partidas individuales disponibles.');
+    }
+  }
   errorsLoading=errors.length>0;
   sets=available;
-  // La comparativa puede mostrar la edición activa. Los récords y totales solo usan las cerradas.
-  const source=globalPage?official(sets):sets;
-  games=source.flatMap(s=>s.games);
-  standings=roster(source,globalPage);
-  if(!globalPage) podium(standings);
   for(const s of sets){
     if(s.rankError)errors.push(code(s.edition)+' · rangos no disponibles');
   }
-  $('#status').textContent=demo?'Modo demo':errors.length?'Revisar datos':scope.every(e=>e.status==='closed')?'Archivo local':'Actualizado '+new Date().toLocaleTimeString('es-ES');
+  $('#status').textContent=demo?'Modo demo':errors.length?'Revisar datos':aggregate?'Sheets · '+new Date(lastRead).toLocaleTimeString('es-ES'):scope.every(e=>e.status==='closed')?'Archivo local':'Actualizado '+new Date().toLocaleTimeString('es-ES');
   $('#notice').textContent=errors.join(' / ');
-  if(globalPage) $('.date').textContent='Ediciones cerradas · '+(source.map(s=>code(s.edition)).join(' + ')||'Sin datos');
+  if(globalPage)historyHeader();
+  if(live){
+    // No reiniciar filtros, paginación ni comparativas si la hoja no ha cambiado.
+    const signature=JSON.stringify([phase(current),aggregate,sets.map(s=>[s.edition.id,
+      s.edition.status==='closed'?[s.games.length,s.rankError]:s.games])]);
+    if(signature===lastSignature)return;
+    lastSignature=signature;
+  }
+  // Solo un cierre oficial puede aparecer en «Mejor cierre» y en el podio.
+  const source=globalPage?sets.map(s=>s.edition.status==='closed'?s:{...s,ranks:new Map()}):sets;
+  games=source.flatMap(s=>s.games);
+  standings=roster(source,globalPage);
+  if(aggregate)applyHistory(standings,aggregate);
+  if(!globalPage) podium(standings);
   $('#note').textContent=standings.some(p=>Object.values(p.coverage).some(n=>n<p.games))?'Cobertura parcial. Consulta cada ficha para ver el detalle.':'';
+  if(aggregate)$('#note').textContent+=' Los totales proceden de Sheets. Las partidas, la evolución y las rachas usan registros individuales que excluyen partidas de menos de 3 minutos.';
   const track=useDiff&&!demo&&current.status!=='closed'&&!errors.length;
   if(track&&!sets[0].issues.length){
     if(lastSnapshot){
@@ -1372,6 +1434,10 @@ async function refreshBoard(){
   }
   const onBoard=activeRoute()==='clasificacion';
   const oldY=track&&onBoard&&previousPlaces&&intense()?new Map([...document.querySelectorAll('#board tbody tr[data-player]')].map(row=>[row.dataset.player,row.getBoundingClientRect().top])):new Map();
+  if(globalPage&&dialog.open){
+    dialog.addEventListener('close',()=>render(),{once:true});
+    return;
+  }
   if(dialog.open)dialog.close();
   render();
   if(track){
@@ -1380,20 +1446,7 @@ async function refreshBoard(){
       moves(previousPlaces,oldY);
     previousPlaces=now;
   }
-  if(!globalPage||activeRoute()!=='ediciones')return;
-  // El SC3 llega en segundo plano. Una caída de Sheets no bloquea la comparación.
-  for(const edition of editions.filter(e=>e.status!=='closed')){
-    try{
-      const data=await dataset(edition);
-      if(version!==revision||activeRoute()!=='ediciones')return;
-      sets.push(data);
-      render();
-    }catch{
-      if(version!==revision||activeRoute()!=='ediciones')return;
-      const card=content.querySelectorAll('.editionCard')[editions.indexOf(edition)];
-      if(card)card.querySelector('p').textContent='No se pudo consultar Google Sheets.';
-    }
-  }
+
 }
 $('#compact').onclick=()=>{
   const panel=$('#podium');
@@ -1419,6 +1472,29 @@ document.body.prepend(atmosphere);
 navigate();
 $('#status').textContent='Cargando…';
 refreshBoard();
-if(!demo && (globalPage||current.status!=='closed')){
-  setInterval(()=>{if(!document.hidden&&!dialog.open&&['clasificacion','estadisticas','resumen','ediciones'].includes(activeRoute()))refreshBoard();},refreshMs);
+if(!demo&&globalPage){
+  let state=phase(current),lastAttempt=Date.now(),pending=false;
+  function checkHistory(){
+    const now=Date.now(),next=phase(current,now);
+    if(next!==state){
+      state=next;
+      historyHeader();
+      pending=true;
+    }
+    const interval=state==='En curso'?60000:refreshMs;
+    if(document.hidden||dialog.open)return;
+    if(pending||now-lastAttempt>=interval){
+      pending=false;
+      lastAttempt=now;
+      refreshBoard();
+    }
+  }
+  // Vigilar el reloj no implica descargar la hoja en cada comprobación.
+  setInterval(checkHistory,5000);
+  document.addEventListener('visibilitychange',checkHistory);
+  dialog.addEventListener('close',checkHistory);
+}else if(!demo&&current.status!=='closed'){
+  setInterval(()=>{
+    if(!document.hidden&&!dialog.open&&['clasificacion','estadisticas'].includes(activeRoute()))refreshBoard();
+  },refreshMs);
 }
