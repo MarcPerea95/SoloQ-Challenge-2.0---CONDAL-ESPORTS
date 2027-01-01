@@ -1,3 +1,5 @@
+import { editions } from './config.js';
+import { phase } from './history.js';
 import { shareTools } from './share.js';
 import { championPanel, quickRivals } from './matchups.js?v=3.4.1';
 // Ficha de jugador. Recibe funciones para consultar la clasificación actual sin duplicarla.
@@ -268,11 +270,47 @@ export function createProfile({
     return panel;
   }
 
+  function selectProfile(id, section) {
+    playerId = id;
+    selected = section || 'Resumen';
+    focusOnOpen = true;
+  }
+
+  // Cada página conserva su propio motor de clasificación. Solo viajan la identidad y la vista.
+  function editionPicker(p, popup = false) {
+    const available = editions.filter(e => e.accounts.some(a => a.playerId === p.id));
+    const hasHistory = available.some(e => phase(e) !== 'Pendiente de inicio');
+    const choices = editions.map(e => [e.id, 'SoloQ ' + e.name]);
+    choices.push(['global', 'Histórico global']);
+    const origin = globalPage ? 'global' : current.id;
+    const select = selector('Edición del perfil', choices, origin, id => {
+      const global = id === 'global';
+      const url = new URL(global ? 'archive.html' : 'index.html', location.href);
+      if (!global) url.searchParams.set('sc', id);
+      const route = popup ? (global ? 'resumen' : 'clasificacion') : 'perfiles';
+      const params = popup ? { ficha: p.id } : { jugador: p.id, seccion: selected };
+      url.hash = route + '?' + new URLSearchParams(params);
+      select.value = origin;
+      location.assign(url.href);
+    });
+    for (const option of select.options) {
+      const archive = option.value === 'global';
+      const enabled = archive ? hasHistory : available.some(e => e.id === option.value);
+      if (!enabled && option.value !== origin) {
+        option.disabled = true;
+        option.textContent += archive ? ' · Sin datos' : ' · Sin inscripción';
+      }
+    }
+    const label = el('label', '', 'profileEdition');
+    label.append(el('small', 'Edición'), select);
+    return label;
+  }
+
   function quick(p, direction = 0) {
     const { cover, metrics } = overview(p);
     const list = getStandings();
     const pos = list.indexOf(p);
-    const info = box('quickInfo');
+    const info = box('quickInfo', editionPicker(p, true));
     if (useDiff) info.append(box('diffLine', 'Rango inicial', p.initial ? rankCell(p.initial) : 'Pendiente'));
     if (p.pool.length) {
       const main = p.picks[0];
@@ -303,9 +341,7 @@ export function createProfile({
       }
     }
     foot.append(action('Ver perfil completo', () => {
-      playerId = p.id;
-      selected = 'Resumen';
-      focusOnOpen = true;
+      selectProfile(p.id);
       dialog.close();
       openFull();
     }, 'comparePlayer'));
@@ -330,7 +366,7 @@ export function createProfile({
         full(host);
         host.querySelector('.profileTools select').focus({ preventScroll: true });
       });
-    const tools = box('profileTools', el('h2', 'Perfil de los jugadores'), chooser);
+    const tools = box('profileTools', el('h2', 'Perfil de los jugadores'), chooser, editionPicker(p));
     const other = standings.find(person => person !== p);
     if (other) tools.append(action('Comparar jugadores', () => comparePlayers(p.id, other.id), 'comparePlayer'));
     const body = el('section'),
@@ -458,7 +494,7 @@ export function createProfile({
     const page = el('article', '', 'fullProfile');
     page.append(cover, body);
     host.replaceChildren(tools, page);
-    show(selected);
+    show(Object.hasOwn(views, selected) ? selected : 'Resumen');
     if (focusOnOpen) {
       focusOnOpen = false;
       chooser.focus({ preventScroll: true });
@@ -499,5 +535,5 @@ export function createProfile({
     dismiss();
   };
 
-  return { quick, full };
+  return { quick, full, selectProfile };
 }

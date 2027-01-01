@@ -3940,3 +3940,17 @@ dialog .profileFoot { position:sticky; bottom:0; background:var(--panel); z-inde
   border-top:1px solid var(--line);
   overflow-wrap:anywhere;
 }
+
+/* El selector de edición comparte fila con el jugador cuando hay espacio. */
+.profileEdition {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.profileEdition select { min-height:44px; min-width:0; max-width:100%; }
+.quickInfo .profileEdition { flex:1 0 100%; padding-block:8px; }
+.quickInfo .profileEdition select { flex:1; }
+@media (max-width:680px) {
+  .profileTools .profileEdition { flex:1 0 100%; order:2; }
+}

@@ -26,7 +26,7 @@ import { championsOf, highlights } from './highlights.js';
 import { usesDifferential } from './score.js';
 import { stats } from './core.js';
 import { draw, statFilters } from './board.js';
-import { createProfile } from './profile.js?v=3.5.0';
+import { createProfile } from './profile.js?v=3.5.1';
 import { combatMap } from './map.js';
 import { trophies, hallOfFame, historyCompare } from './hall.js';
 import { players, historyURL, refreshMs, backupIcon, editions, current as home } from './config.js';
@@ -83,7 +83,7 @@ function tick() {
 }
 let clockVisible = false;
 
-const { quick: profile, full } = createProfile({
+const { quick: profile, full, selectProfile } = createProfile({
   openFull: () => go('perfiles'),
   dialog,
   identity,
@@ -436,7 +436,11 @@ function readShare() {
   const a = find('a'), b = find('b'), player = find('ficha');
   const route = activeRoute();
   history.replaceState(history.state, '', '#' + route);
-  if (route === 'comparar' && a && b && a !== b) {
+  if (route === 'perfiles' && params.has('jugador')) {
+    const target = find('jugador');
+    if (target) selectProfile(target.id, params.get('seccion'));
+    else $('#notice').textContent = 'El jugador solicitado no está disponible en esta edición.';
+  } else if (route === 'comparar' && a && b && a !== b) {
     leftId = a.id;
     rightId = b.id;
     const group = params.get('grupo'), unit = params.get('unidad');
@@ -462,6 +466,11 @@ function editionURL(e) {
 let lastRoute;
 // El hash selecciona un panel y determina si se necesita la tabla principal.
 function render() {
+  // Un veterano o debutante puede faltar en el archivo provisional.
+  if (globalPage && !lastSignature && activeRoute() === 'perfiles' && location.hash.includes('jugador=')) {
+    content.replaceChildren(el('p', 'Cargando perfil…', 'hint'));
+    return;
+  }
   readShare();
   const route = activeRoute();
   // Una actualización de datos en la misma sección no debe distraer al lector.

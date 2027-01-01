@@ -1,9 +1,15 @@
-# Condal Esports · SoloQ Challenge 3.5.0
+# Condal Esports · SoloQ Challenge 3.5.1
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+
+## Actualización 3.5.1 · Selector de edición del perfil
+
+En la ficha rápida y en el perfil completo, Edición abre la página correspondiente con el mismo jugador. El perfil completo conserva también la sección seleccionada. Se desactivan las ediciones sin inscripción y el Histórico si aún no hay ediciones del jugador incluidas. El botón Atrás del navegador vuelve a la página anterior.
+
+Extrae la actualización sobre 3.5.0 respetando la carpeta js. No requiere cambios de Sheets. Prueba el salto de Iker entre ediciones y las opciones de Julia en SoloQ Challenge 3.
 
 ## Actualización 3.5.0 · Identidad y duelos compartibles
 
