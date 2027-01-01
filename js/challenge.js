@@ -1,3 +1,4 @@
+import { brand, editionHall, curiosities } from './stories.js';
 import { shareTools } from './share.js';
 import { championPanel } from './matchups.js?v=3.4.1';
 import { groups, metric } from './metrics.js';
@@ -20,7 +21,7 @@ import {
 import { format, code, short, day, pct, signed, duration } from './format.js';
 import { motionEnabled, play, sparks, unfold, installMotion, present } from './motion.js';
 import { champions } from './catalog.js';
-import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js?v=3.4.0';
+import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js?v=3.6.0';
 import { historyPicks, totals, phase, applyHistory, readHistory } from './history.js';
 import { championsOf, highlights } from './highlights.js';
 import { usesDifferential } from './score.js';
@@ -494,6 +495,8 @@ function render() {
   const context = { sets, aggregate, editionURL, content, standings, identity, current, globalPage };
   if (route === 'ediciones') return historyCompare(context);
   if (globalPage && route === 'fama') return hallOfFame(context);
+  if (route === 'fama') return editionHall(context);
+  if (route === 'curiosidades') return curiosities(context);
   if (route === 'trofeos') return trophies(context);
   if (!standings.length) {
     content.append(el('p', 'No hay participantes disponibles.', 'empty'));
@@ -580,6 +583,7 @@ function render() {
 }
 // Los enlaces nativos mantienen operativos el historial y el botón Atrás.
 function navigate() {
+  brand(globalPage ? null : current);
   installMotion();
   const button = $('#choose'),
     menu = $('#choices');

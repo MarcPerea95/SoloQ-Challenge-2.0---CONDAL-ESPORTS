@@ -1,9 +1,39 @@
-# Condal Esports · SoloQ Challenge 3.5.1
+# Condal Esports · SoloQ Challenge 3.6.0
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+
+## Actualización 3.6.0 · Identidad, podios y curiosidades
+
+Extrae el paquete incremental en la raíz de la versión 3.5.1. Conserva las carpetas js y tests. Publica los ocho archivos juntos. No hay cambios en Sheets ni dependencias nuevas.
+
+- [Salón del Challenge 1](index.html?sc=c1#fama) · [Salón del Challenge 2](index.html?sc=c2#fama) · [Salón del Challenge 3](index.html?sc=c3#fama)
+- [Curiosidades del Challenge 2](index.html?sc=c2#curiosidades) · [Curiosidades globales](archive.html#curiosidades)
+
+La identidad visual se define en themes de js/stories.js y en stories.css. Las rutas se registran en js/seasons.js y el controlador js/challenge.js elige la vista. Una edición nueva sin tema propio hereda el dorado. El sello Archivado requiere status igual a closed. La fecha por sí sola no proclama ganadores.
+
+El Salón individual usa los puestos oficiales de cada edición, conserva los empates y abre la ficha al pulsar el nombre del jugador. Antes del inicio se reservan las tres plazas. El podio provisional requiere posiciones y partidas. Se mantienen los 16 trofeos y el Salón histórico independiente.
+
+### Criterios de la 3.6.0
+
+El mínimo de 10 partidas se aplica a los dos reconocimientos adicionales y a las seis curiosidades, nunca al podio. Las clasificaciones comparan valores sin redondear. Si hay empate se comparte puesto. Sin marca positiva no se concede reconocimiento.
+
+| Distinción | Cálculo |
+| --- | --- |
+| La firma | Máximo de victorias con un mismo campeón |
+| Regularidad | Porcentaje de partidas con tres muertes o menos |
+| El especialista | Partidas con el campeón más jugado sobre el total |
+| El camaleón | Campeones jugados al menos tres veces |
+| Carry silencioso | Asistencias por partida |
+| A contrarreloj | Victorias en menos de 20 minutos sobre todas las partidas |
+| Ni un rasguño | Porcentaje de partidas sin morir |
+| Hasta el final | Victorias en 35 minutos o más sobre todas las partidas |
+
+Los cálculos por partida usan los registros válidos de cada jugador. Si el agregado y el detalle tienen distinto número de partidas se excluye al jugador de las métricas que requieren ese detalle. Las métricas por campeón requieren que la suma de sus partidas coincida con el total.
+
+Para comprobar la actualización ejecuta `node --test` y `py -m http.server 8000`. Revisa los enlaces anteriores, abre un desplegable de Curiosidades y pulsa un nombre. Comprueba el tema claro, la vista móvil y el regreso al perfil de otra edición.
 
 ## Actualización 3.5.1 · Selector de edición del perfil
 

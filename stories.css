@@ -1,0 +1,78 @@
+/* Acentos de edición. Plata, bronce y los colores de rango siguen siendo independientes. */
+body[data-season] { --season:var(--gold); }
+body[data-season="c2"] { --season:#c59fff; }
+body[data-season="c3"] { --season:#64dcff; }
+body[data-season="global"] { --season:#ffb868; }
+body.light[data-season="c2"] { --season:#7132a4; }
+body.light[data-season="c3"] { --season:#006787; }
+body.light[data-season="global"] { --season:#914909; }
+.title h1 em, nav a[aria-current="page"], .storyHeading small { color:var(--season); }
+.title i, nav a[aria-current="page"]::after { background:var(--season); }
+.seasonMark {
+  display:flex; align-items:center; gap:10px; margin-bottom:9px;
+  color:var(--season); text-transform:uppercase; letter-spacing:.19em;
+  font:700 15px/1 'Barlow Condensed',sans-serif;
+}
+h1 + .seasonMark { margin:10px 0 0; }
+.seasonMark b {
+  display:grid; place-items:center; width:31px; height:32px;
+  background:var(--season); color:#08131f; letter-spacing:0;
+  clip-path:polygon(0 0,50% 12%,100% 0,92% 70%,50% 100%,8% 70%);
+}
+.light .seasonMark b { color:white; }
+.seasonMark small { margin:0; border:1px solid currentColor; padding:4px 8px; color:inherit; font-size:11px; letter-spacing:.1em; }
+.storyHeading { border-left:3px solid var(--season); padding:4px 18px; margin:24px 0; }
+.storyHeading h2 { margin:4px 0; font-size:clamp(30px,4vw,48px); }
+.storyHeading p,.storyTile p { color:var(--muted); line-height:1.45; margin:6px 0; }
+.seasonPodium,.storyGrid {
+  display:grid; gap:16px; margin:16px 0 30px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));
+  align-items:start;
+}
+.seasonMedal,.storyTile {
+  min-width:0; border:1px solid var(--line); background:var(--panel);
+  border-top:3px solid var(--metal,var(--season)); border-radius:6px;
+}
+.seasonMedal[data-place="1"] { --metal:#edc677; grid-column:1/-1; }
+.seasonMedal[data-place="2"] { --metal:#c6d9eb; }
+.seasonMedal[data-place="3"] { --metal:#ea9462; }
+.seasonMedal .storyArt { --accent:var(--metal); border:0; border-radius:0; }
+.storyArt .duelCopy { min-height:170px; align-content:center; padding:18px; text-shadow:0 2px 6px #000; }
+.storyArt .duelCopy strong { font-size:clamp(34px,4vw,54px); }
+[data-place="1"] .storyArt .duelCopy { min-height:clamp(192px,21vw,290px); }
+[data-place="1"] .storyArt strong { font-size:clamp(40px,6vw,84px); }
+.medalFoot,.storyWinner,.storyPick { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.medalFoot { justify-content:space-between; padding:12px 16px; font-size:14px; }
+.storyTile {
+  padding:20px;
+  background:linear-gradient(125deg,color-mix(in srgb,var(--season) 9%,transparent),transparent 60%),var(--panel);
+}
+.storyTile h3 { margin:0; font:italic 800 29px/1.1 'Barlow Condensed',sans-serif; text-transform:uppercase; }
+.storyTile p { font-size:14px; min-height:3em; }
+.storyTile > strong { display:block; font:700 42px/1 'Barlow Condensed',sans-serif; color:var(--season); margin:14px 0; }
+.storyPick { font-size:13px; gap:6px; }
+.storyPick img { border-radius:5px; width:30px; height:30px; }
+.storyTile details { border-top:1px solid var(--line); margin-top:14px; }
+.storyTile summary { min-height:44px; padding-top:14px; cursor:pointer; color:var(--season); }
+/* Solo se desplaza la lista. Su cabecera se mantiene fuera del área de scroll. */
+.storyTile ol { margin:0; padding:0 12px 0 0; max-height:250px; overflow:auto; scrollbar-gutter:stable; }
+.storyTile li { display:grid; grid-template-columns:22px 1fr auto; align-items:center; min-height:48px; gap:5px; font-size:14px; }
+.storyTile .id,.medalFoot .id { min-height:44px; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .storyTile,.seasonMedal { transition:transform 300ms var(--ease-out); }
+  .storyTile:hover,.seasonMedal:hover { transform:translateY(-5px); }
+}
+@media (max-width:560px) {
+  .storyTile { padding:14px; }
+  .storyTile p { min-height:0; }
+  .storyArt .duelCopy span { max-width:62%; font-size:14px; }
+}
+/* El oro ocupa el ancho completo. Las otras dos plazas se reparten la segunda fila. */
+.seasonPodium { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.seasonMedal.vacant {
+  padding:32px; text-align:center; color:white;
+  background:radial-gradient(ellipse at top,color-mix(in srgb,var(--metal) 22%,transparent),transparent 75%),#091421;
+}
+.vacant strong { display:block; font:italic 800 48px/1 'Barlow Condensed',sans-serif; text-transform:uppercase; color:var(--metal); margin:10px 0; }
+.vacant small { color:#eee; }
+@media (max-width:740px) { .seasonPodium { grid-template-columns:1fr; } }

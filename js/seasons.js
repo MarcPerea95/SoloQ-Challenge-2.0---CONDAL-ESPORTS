@@ -222,6 +222,7 @@ export const sections = (globalPage, edition) =>
         perfiles: 'Perfil de los jugadores',
         fama: 'Salón de la Fama',
         trofeos: 'Trofeos y logros',
+        curiosidades: 'Curiosidades', 
         ediciones: 'Comparar ediciones',
         comparar: 'Comparar jugadores',
         campeones: 'Campeones',
@@ -235,6 +236,8 @@ export const sections = (globalPage, edition) =>
         campeones: 'Campeones',
         comparar: 'Comparar',
         mapa: 'Mapa de combate',
+        fama: 'Salón de la Fama',
+        curiosidades: 'Curiosidades',
         trofeos: 'Trofeos',
         partidas: 'Partidas',
       };
