@@ -1,3 +1,4 @@
+import { championPanel } from './matchups.js';
 // Ficha de jugador. Recibe funciones para consultar la clasificación actual sin duplicarla.
 import { $, el, box, action, selector, cards, champ, rankCell, diffBadge, art } from './ui.js';
 import { format, code, day, pct, signed, duration, short } from './format.js';
@@ -337,7 +338,7 @@ export function createProfile({
     const views = {
       Resumen: summary,
       Estadísticas: () => profileStats(p),
-      Campeones: () => playerList(p),
+      Campeones: () => championPanel(globalPage ? null : current, playerList(p), p.id),
       'Últimas 10': () => playerList(p, true),
     };
     const buttons = new Map();

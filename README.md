@@ -1,9 +1,23 @@
-# Condal Esports · SoloQ Challenge 3.2.3
+# Condal Esports · SoloQ Challenge 3.3.0
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+
+## Actualización 3.3.0 · Némesis y presas
+
+Desde 3.2.3 extrae el paquete incremental en la raíz y conserva las subcarpetas. En Campeones abre Enfrentamientos. En una ficha entra en Campeones y selecciona Némesis y presas. Más jugados recupera la vista anterior. El balance se calcula como asesinatos contra el campeón menos muertes a sus manos. Los empates comparten puesto y las tarjetas nombran a todos los líderes.
+
+- SC2 utiliza la copia local de Event Kills by Player en `data/archive/sc2-matchups.csv`. Se han identificado 1508 asesinatos y 1719 muertes por campeón. Los eventos de Maki contienen una muerte adicional sin equivalencia en este resumen. Se conserva en su estadística general.
+- SC3 tiene configurado el CSV de la pestaña 80368783. Antes del inicio se muestra un aviso sin solicitar datos. Al comenzar, la vista consulta la hoja al abrirse y reutiliza la lectura durante cinco minutos. Retira las filas provisionales antes del inicio.
+- SC1 y el histórico mantienen la vista anterior. El histórico espera el agregado de Sheets. No se asignan premios globales con cobertura parcial.
+
+### Contrato de Event Kills by Player
+
+Usa el CSV local de SC2 como plantilla. Cada bloque empieza con #, Códigos, Campeones, las columnas de participantes y TOTAL. El bloque izquierdo contiene asesinatos de los jugadores y el derecho muertes de los jugadores. La segunda fila contiene sumas por jugador. A partir de la tercera fila incluye una fila por campeón con el mismo conjunto de códigos en los dos bloques, sin limitar a un Top. Los nombres de los jugadores deben coincidir con el registro. El orden de los jugadores y campeones puede variar entre bloques. Los códigos numéricos de Riot son obligatorios en ambos lados. Las imágenes pueden quedarse en Campeones. Usa ceros explícitos para recuentos nulos conocidos.
+
+Para el histórico utiliza los mismos bloques con una columna por persona unificada, totales por campeón y una indicación separada de las ediciones incluidas. Mientras falte SC1, los totales solo describen las ediciones disponibles.
 
 ## Actualización 3.2.3 · Clasificaciones de trofeos
 
@@ -71,6 +85,7 @@ Se mantienen los enlaces `?sc=cN`, los hashes de pestaña, las cabeceras de CSV 
     board.js              Clasificación y ordenación de tablas
     profile.js            Ficha de jugador y evolución individual
     hall.js               Podios, trofeos y comparación de ediciones
+    matchups.js           Lectura y visualización de enfrentamientos por campeón
     map.js                Mapa, filtros, zoom y línea temporal
     motion.js             Entradas, contadores, parallax y movimiento reducido
     weekly-data.js        Lectura de Rankings y posiciones por semana

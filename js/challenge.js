@@ -1,3 +1,4 @@
+import { championPanel } from './matchups.js';
 // Controlador de ambas páginas. El atributo data-global activa el histórico.
 import { csv } from './io.js';
 import {
@@ -500,7 +501,8 @@ function render() {
   if (route === 'partidas') historyList();
   if (route === 'mapa') combatMap({ content, current, sets, standings, games });
   if (route === 'campeones')
-    content.append(champsView(aggregate ? historyPicks(aggregate) : byChampion(games)));
+    content.append(championPanel(globalPage ? null : current,
+      champsView(aggregate ? historyPicks(aggregate) : byChampion(games))));
 }
 // Los enlaces nativos mantienen operativos el historial y el botón Atrás.
 function navigate() {
