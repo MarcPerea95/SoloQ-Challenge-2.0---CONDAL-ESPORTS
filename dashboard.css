@@ -1948,67 +1948,67 @@ dialog form button {
   object-position: 50% 6%;
   mask-image: linear-gradient(90deg, transparent, #000 22%, #000 92%, transparent);
 }
-:is(dialog, .fullProfile) .cover > img[title='Ahri'] {
+:is(.cover, .duelCard) > img[title='Ahri'] {
   --fx: 0.61;
   --fy: 0.24;
 }
-:is(dialog, .fullProfile) .cover > img[title='Akali'] {
+:is(.cover, .duelCard) > img[title='Akali'] {
   --fx: 0.49;
   --fy: 0.17;
 }
-:is(dialog, .fullProfile) .cover > img[title='Caitlyn'] {
+:is(.cover, .duelCard) > img[title='Caitlyn'] {
   --fx: 0.74;
   --fy: 0.22;
 }
-:is(dialog, .fullProfile) .cover > img[title='Gwen'] {
+:is(.cover, .duelCard) > img[title='Gwen'] {
   --fx: 0.48;
   --fy: 0.17;
 }
-:is(dialog, .fullProfile) .cover > img[title='Kaisa'] {
+:is(.cover, .duelCard) > img[title='Kaisa'] {
   --fx: 0.5;
   --fy: 0.2;
 }
-:is(dialog, .fullProfile) .cover > img[title='Leona'] {
+:is(.cover, .duelCard) > img[title='Leona'] {
   --fx: 0.74;
   --fy: 0.14;
 }
-:is(dialog, .fullProfile) .cover > img[title='Nami'] {
+:is(.cover, .duelCard) > img[title='Nami'] {
   --fx: 0.79;
   --fy: 0.29;
 }
-:is(dialog, .fullProfile) .cover > img[title='Ornn'] {
+:is(.cover, .duelCard) > img[title='Ornn'] {
   --fx: 0.5;
   --fy: 0.32;
 }
-:is(dialog, .fullProfile) .cover > img[title='Pyke'] {
+:is(.cover, .duelCard) > img[title='Pyke'] {
   --fx: 0.49;
   --fy: 0.32;
 }
-:is(dialog, .fullProfile) .cover > img[title='Sett'] {
+:is(.cover, .duelCard) > img[title='Sett'] {
   --fx: 0.49;
   --fy: 0.13;
 }
-:is(dialog, .fullProfile) .cover > img[title='Soraka'] {
+:is(.cover, .duelCard) > img[title='Soraka'] {
   --fx: 0.53;
   --fy: 0.17;
 }
-:is(dialog, .fullProfile) .cover > img[title='Syndra'] {
+:is(.cover, .duelCard) > img[title='Syndra'] {
   --fx: 0.49;
   --fy: 0.2;
 }
-:is(dialog, .fullProfile) .cover > img[title='Thresh'] {
+:is(.cover, .duelCard) > img[title='Thresh'] {
   --fx: 0.61;
   --fy: 0.24;
 }
-:is(dialog, .fullProfile) .cover > img[title='Veigar'] {
+:is(.cover, .duelCard) > img[title='Veigar'] {
   --fx: 0.65;
   --fy: 0.33;
 }
-:is(dialog, .fullProfile) .cover > img[title='Vi'] {
+:is(.cover, .duelCard) > img[title='Vi'] {
   --fx: 0.67;
   --fy: 0.25;
 }
-:is(dialog, .fullProfile) .cover > img[title='Viego'] {
+:is(.cover, .duelCard) > img[title='Viego'] {
   --fx: 0.76;
   --fy: 0.19;
 }
@@ -3785,9 +3785,41 @@ body {
   border-radius:6px;
 }
 .duelCard.kills { --accent:#59e8b6; }
-.duelCard > img {
-  position:absolute; inset:0; width:100%; height:100%;
-  object-fit:cover; object-position:60% 24%; z-index:-2;
+/* La escala depende de la altura para que las tarjetas panorámicas no corten el rostro.
+   fx y fy señalan el centro de la cara en el splash original. */
+.duelCard { container-type:inline-size; }
+.duelCard > img { position:absolute; z-index:-2; }
+.duelCard > img[title="Darius"] { --fx:.54; --fy:.15; }
+.duelCard > img[title="Jhin"] { --fx:.59; --fy:.25; }
+.duelCard > img[title="Jax"] { --fx:.68; --fy:.31; }
+.duelCard > img[title="Tristana"] { --fx:.65; --fy:.28; --zoom:1.55; }
+.duelCard > img[title="Yone"] { --fx:.60; --fy:.11; }
+.duelCard > img[alt=""] {
+  --scale:var(--zoom,2.1);
+  --face-x:var(--fx,.55);
+  --face-y:var(--fy,.20);
+  height:calc(100% * var(--scale));
+  width:auto;
+  max-width:none;
+  left:74%;
+  top:min(0%,calc(100% * (.42 - var(--face-y) * var(--scale))));
+  translate:calc(-100% * var(--face-x)) 0;
+  transform-origin:calc(100% * var(--face-x)) calc(100% * var(--face-y));
+  mask-image:linear-gradient(90deg,transparent,#000 20%,#000 85%,transparent);
+}
+.duelCard > img:not([alt=""]) {
+  inset:0 0 0 auto; width:46%; height:100%; object-fit:contain;
+}
+@container (max-width:225px) {
+  .duelCard > img[alt=""] {
+    left:56%;
+    --scale:1.36;
+    top:min(0%,calc(100% * (.25 - var(--face-y) * var(--scale))));
+  }
+  .quickRivals .duelCard .duelCopy, .duelCard .duelCopy {
+    padding-top:82px;
+    background:linear-gradient(transparent 25%,#05101ce8 60%);
+  }
 }
 .duelCard::before {
   content:''; position:absolute; inset:0; z-index:-1;

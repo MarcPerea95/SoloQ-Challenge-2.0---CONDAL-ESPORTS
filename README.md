@@ -1,9 +1,15 @@
-# Condal Esports · SoloQ Challenge 3.4.1
+# Condal Esports · SoloQ Challenge 3.4.2
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+
+## Actualización 3.4.2 · Encuadre de Némesis y Presa favorita
+
+Las tarjetas de enfrentamientos comparten los puntos de enfoque de las portadas. En tarjetas de hasta 225 px el texto queda debajo del rostro. El zoom al pasar el cursor se centra en la cara.
+
+Para ajustar otro campeón en dashboard.css, usa las reglas de .duelCard > img por título. Las variables --fx y --fy indican la posición relativa del rostro desde la izquierda y desde arriba. --zoom ajusta la escala en tarjetas anchas. Los campeones sin ajuste propio usan el encuadre general.
 
 ## Actualización 3.4.1 · Ficha visual y comparativa
 
