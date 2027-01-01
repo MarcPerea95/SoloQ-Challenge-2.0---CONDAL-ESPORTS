@@ -80,13 +80,18 @@ function load(edition) {
   return request;
 }
 
-function leader(rows, key, label) {
+function leader(rows, key, label, compact = false) {
   const best = Math.max(0, ...rows.map(row => row[key]));
   const names = rows.filter(row => row[key] === best).map(row => row.name);
   const card = box('duelCard ' + key);
   if (best) card.append(art('splash', names[0], names[0]));
-  card.append(box('duelCopy', el('small', label), el('strong', best ? names.join(' · ') : 'Sin datos'),
+  card.append(box('duelCopy', el('small', label), el('strong', best ? (compact ? names[0] : names.join(' · ')) : 'Sin datos'),
     el('span', best ? format(best) + (best === 1 ? ' vez' : ' veces') : '—')));
+  if (compact && names.length > 1) {
+    const tie = el('span', '+' + (names.length - 1) + ' en empate', 'tieNote');
+    tie.title = names.join(' · ');
+    card.querySelector('.duelCopy').append(tie);
+  }
   return card;
 }
 
@@ -145,4 +150,18 @@ export function championPanel(edition, original, playerId = '') {
   }
   switchView(false);
   return root;
+}
+
+// Solo se muestra una imagen por categoría. El detalle conserva todos los empates.
+export function quickRivals(edition, player) {
+  if (!edition?.matchups || !player.games || Date.now() < Date.parse(edition.start)) return null;
+  const pair = box('quickRivals');
+  pair.setAttribute('aria-label', 'Enfrentamientos destacados');
+  load(edition).then(data => {
+    const rows = data.forPlayer(player.id);
+    if (!rows.length) return pair.remove();
+    pair.append(leader(rows, 'deaths', 'Némesis', true),
+      leader(rows, 'kills', 'Presa favorita', true));
+  }).catch(() => pair.remove());
+  return pair;
 }

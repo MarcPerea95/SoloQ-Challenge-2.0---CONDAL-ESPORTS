@@ -3847,3 +3847,40 @@ dialog .profileFoot { display:flex; align-items:center; gap:8px; flex-wrap:wrap;
   .fullProfile .innerTabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .fullProfile .innerTabs .tab { font-size:17px; }
 }
+
+/* Ficha rápida. La gráfica aprovecha toda la fila si faltan enfrentamientos. */
+dialog[open] { width:min(900px,96vw); }
+dialog .quickInfo { display:flex; flex-wrap:wrap; gap:0 20px; }
+.quickInfo .diffLine { flex:1 1 232px; gap:6px; }
+.quickMain { display:grid; gap:4px; }
+.quickMain small { margin:0; }
+.quickMain b { font-size:12px; }
+.quickVisual { display:grid; gap:12px; padding:0 18px 14px; }
+.quickVisual:empty { display:none; }
+.quickVisual .progressPanel { min-width:0; margin:0; padding:12px; }
+.quickVisual .progressPanel .hint { margin:5px 0 0; font-size:11px; }
+.quickRivals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.quickRivals .duelCopy { padding:14px; gap:4px; }
+.quickRivals .duelCopy strong { font-size:25px; overflow-wrap:anywhere; }
+.quickRivals .duelCopy span { font-size:13px; }
+.quickRivals .duelCopy .tieNote { font-size:11px; color:var(--accent); }
+dialog .profileFoot { position:sticky; bottom:0; background:var(--panel); z-index:3; }
+@media (min-width:800px) {
+  .quickVisual:has(.quickRivals) { grid-template-columns:minmax(230px,1fr) minmax(0,1.9fr); }
+  .quickRivals { grid-template-columns:1fr; grid-template-rows:1fr 1fr; }
+  .quickRivals .duelCard { display:grid; align-items:center; }
+}
+@media (max-width:760px) {
+  dialog[open] { width:100%; }
+  .quickVisual { padding:0 10px 10px; }
+  .quickRivals .duelCopy { padding:10px 7px; }
+  .quickRivals .duelCopy small { font-size:10px; letter-spacing:.4px; }
+  .quickRivals .duelCopy strong { font-size:21px; }
+  .quickVisual .plot { height:92px; }
+  .quickVisual .progressPanel { padding:9px; }
+}
+.comparisonControls { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.comparisonControls select { flex:1 1 140px; min-width:0; min-height:44px; }
+.comparisonResult .duelHead { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr); align-items:center; gap:6px; overflow-wrap:anywhere; }
+.comparisonResult .duelHead span { text-align:center; }
+.comparisonResult .duelHead b:last-child { text-align:right; }

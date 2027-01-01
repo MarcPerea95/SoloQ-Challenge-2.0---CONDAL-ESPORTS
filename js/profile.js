@@ -1,4 +1,4 @@
-import { championPanel } from './matchups.js';
+import { championPanel, quickRivals } from './matchups.js?v=3.4.1';
 // Ficha de jugador. Recibe funciones para consultar la clasificación actual sin duplicarla.
 import { picks, el, box, action, selector, cards, champ, rankCell, diffBadge, art } from './ui.js';
 import { format, code, day, pct, signed, duration, short } from './format.js';
@@ -257,7 +257,11 @@ export function createProfile({
     const pos = list.indexOf(p);
     const info = box('quickInfo');
     if (useDiff) info.append(box('diffLine', 'Rango inicial', p.initial ? rankCell(p.initial) : 'Pendiente'));
-    if (p.pool.length) info.append(box('diffLine', 'Más jugados', picks(p)));
+    if (p.pool.length) {
+      const main = p.picks[0];
+      info.append(box('diffLine', box('quickMain', el('small', 'Más jugados'),
+        el('b', main.name + ' · ' + main.games + ' PJ · ' + pct(main.wr) + ' V')), picks(p)));
+    }
     if (p.recent.length) {
       const form = box('form');
       for (const result of p.recent) {
@@ -267,6 +271,11 @@ export function createProfile({
       }
       info.append(box('diffLine', 'Últimas partidas', form));
     }
+    // Se reutiliza la serie del perfil para que el cursor muestre la misma partida.
+    const visual = box('quickVisual');
+    const rivals = quickRivals(globalPage ? null : current, p);
+    if (rivals) visual.append(rivals);
+    if (p.gamesList.length) visual.append(progressChart(p));
     const foot = box('profileFoot');
     if (list.length > 1) {
       for (const delta of [-1, 1]) {
@@ -283,7 +292,7 @@ export function createProfile({
       dialog.close();
       openFull();
     }, 'comparePlayer'));
-    dialog.querySelector('article').replaceChildren(cover, metrics, info, foot);
+    dialog.querySelector('article').replaceChildren(cover, metrics, info, visual, foot);
     dialog.setAttribute('aria-label', 'Ficha rápida de ' + p.name);
     if (!dialog.open) dialog.showModal();
     if (direction) foot.children[direction < 0 ? 0 : 1].focus({ preventScroll: true });

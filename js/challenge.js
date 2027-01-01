@@ -1,4 +1,5 @@
-import { championPanel } from './matchups.js';
+import { championPanel } from './matchups.js?v=3.4.1';
+import { groups, metric } from './metrics.js';
 // Controlador de ambas páginas. El atributo data-global activa el histórico.
 import { csv } from './io.js';
 import {
@@ -24,7 +25,7 @@ import { championsOf, highlights } from './highlights.js';
 import { usesDifferential } from './score.js';
 import { stats } from './core.js';
 import { draw, statFilters } from './board.js';
-import { createProfile } from './profile.js?v=3.4.0';
+import { createProfile } from './profile.js?v=3.4.1';
 import { combatMap } from './map.js';
 import { trophies, hallOfFame, historyCompare } from './hall.js';
 import { players, historyURL, refreshMs, backupIcon, editions, current as home } from './config.js';
@@ -259,6 +260,8 @@ function summaryStats() {
   ]);
 }
 let leftId, rightId;
+// Mantener el criterio al sustituir uno de los dos jugadores.
+let comparisonGroup = 'Resumen', comparisonUnit = 'game';
 // El selector reutiliza los mismos indicadores que las fichas.
 function versus() {
   if (standings.length < 2) return content.append(el('p', 'Se necesitan dos participantes.'));
@@ -280,31 +283,53 @@ function versus() {
     box('duelHead', choose(a, b, true), el('b', 'VS'), choose(b, a, false)),
     box('duelHead', identity(a), '', identity(b))
   );
-  for (const [key, title] of [
-    ['games', 'Partidas'],
-    ['wr', 'Winrate (%)'],
-    ['kda', 'KDA'],
-    ['dpm', 'Daño/min'],
-    ['csm', 'CS/min'],
-    ['avgVision', 'Visión/partida'],
-    ['kills', 'Asesinatos'],
-    ['deaths', 'Muertes'],
-    ['assists', 'Asistencias'],
-  ]) {
-    const max = Math.max(1, ...[a[key], b[key]].filter(Number.isFinite));
-    const bars = [a, b].map((p) => {
-      const bar = el('i');
-      bar.style.width = Number.isFinite(p[key]) ? (p[key] / max) * 100 + '%' : '0';
-      return box('track', bar);
-    });
-    matrix.append(
-      box(
-        'duelRow',
-        box('duelHead', el('b', format(a[key])), el('span', title), el('b', format(b[key]))),
-        box('bars', ...bars)
-      )
-    );
+  const players = [a, b];
+  const result = box('comparisonResult');
+  const units = selector('Unidad de comparación',
+    [['game', 'Por partida'], ['minute', 'Por minuto'], ['total', 'Totales']],
+    comparisonUnit, value => { comparisonUnit = value; paint(); });
+  const categories = selector('Categoría de comparación',
+    Object.keys(groups).map(name => [name, name]), comparisonGroup,
+    value => { comparisonGroup = value; paint(); });
+  matrix.append(box('comparisonControls', categories, units), result);
+
+  function row(title, values, showBars = true) {
+    const line = box('duelRow', box('duelHead',
+      el('b', format(values[0])), el('span', title), el('b', format(values[1]))));
+    // No equiparar valores ausentes con cero ni dibujar barras negativas para los LP.
+    if (showBars && values.every(Number.isFinite)) {
+      const max = Math.max(...values) || 1;
+      line.append(box('bars', ...values.map(value => {
+        const bar = el('i');
+        bar.style.width = value / max * 100 + '%';
+        return box('track', bar);
+      })));
+    }
+    result.append(line);
   }
+
+  function paint() {
+    result.replaceChildren();
+    units.hidden = comparisonGroup === 'Resumen';
+    if (units.hidden) {
+      if (useDiff) row('Puntuación', players.map(p => signed(p.diff)), false);
+      for (const [key, label] of [
+        ['games', 'Partidas'], ['w', 'Victorias'], ['l', 'Derrotas'],
+        ['wr', 'Winrate (%)'], ['kda', 'KDA'], ['dpm', 'Daño/min'],
+        ['csm', 'CS/min'], ['avgVision', 'Visión/partida'],
+        ['kills', 'Asesinatos'], ['deaths', 'Muertes'], ['assists', 'Asistencias']
+      ]) row(label, players.map(p => p[key]));
+      row('Oro/min', players.map(p => metric(p, 'gold', 'Economía', 'minute')));
+      row('Campeones distintos', players.map(p => p.games ? p.picks.length : null));
+      row('Más jugado', players.map(p => p.pool[0] ?? null), false);
+      return;
+    }
+    for (const [label, key] of Object.entries(groups[comparisonGroup])) {
+      row(label, players.map(p => metric(p, key, comparisonGroup, comparisonUnit)));
+    }
+    result.append(el('p', 'Las barras muestran cantidades. N/D indica cobertura insuficiente.', 'hint'));
+  }
+  paint();
   content.append(matrix);
 }
 // Los filtros de partidas se aplican antes de paginar.
