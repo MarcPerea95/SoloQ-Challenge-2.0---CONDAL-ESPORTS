@@ -21,6 +21,7 @@ export function createProfile({
   rankCaption,
   getStandings,
   getEditions,
+  getSets,
   comparePlayers,
 }) {
   // Un solo SVG por ficha. El cursor se mueve sin reconstruir el gráfico en cada gesto.
@@ -473,6 +474,13 @@ export function createProfile({
     };
     const views = {
       Resumen: summary,
+      Trayectoria: () => {
+        const panel = box('career', el('p', 'Consultando las ediciones de ' + p.name + '…', 'hint'));
+        import('./career.js?v=3.7.1').then(({ career }) => {
+          if (panel.isConnected) return career(panel, p.id, getSets());
+        }).catch(() => { panel.textContent = 'No se pudo cargar la trayectoria.'; });
+        return panel;
+      },
       Estadísticas: () => profileStats(p),
       Campeones: () => championPanel(globalPage ? null : current, playerList(p), p.id),
       'Últimas 10': () => playerList(p, true),

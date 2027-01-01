@@ -1,3 +1,4 @@
+import { curiosities, stories } from './stories.js';
 // Podios históricos, galería de trofeos y comparación de torneos.
 import { el, box, action, selector, cards, champ, rankLabel, art } from './ui.js';
 import { editions } from './config.js';
@@ -198,26 +199,54 @@ export function trophies(context, selected = '') {
     : globalPage
       ? 'Histórico global'
       : code(current) + (current.status === 'closed' ? ' · Resultados finales' : ' · Provisional');
-  const banner = box('hallBanner'),
-    titles = box(
-      'hallTitle',
-      el('small', scope),
-      el('h2', 'Trofeos y logros'),
-      el('div', assigned + ' de ' + prizes.length + ' trofeos adjudicados')
-    );
-  banner.append(hallCup());
-  banner.append(titles);
-  if (assigned) {
-    const faces = box('hallFaces'),
-      names = box('hallNames');
-    for (const { p } of leaders) {
-      if (p.pool[0]) faces.append(art('splash', p.pool[0], p.pool[0]));
-      names.append(person(p));
+  // Los botones forman el propio banner. Los enlaces a jugadores quedan fuera de ellos.
+  const banner = box('hallBanner prizeBanner');
+  banner.setAttribute('role', 'group');
+  banner.setAttribute('aria-label', 'Reconocimientos');
+  const star = box('hallCup');
+  star.innerHTML = '<svg aria-hidden="true" viewBox="0 0 140 140" fill="none" stroke="currentColor" stroke-width="2.5"><g><path d="M70 2 138 70 70 138 2 70Z M70 10 130 70 70 130 10 70Z"/><circle cx="70" cy="70" r="44"/><path d="m70 20 9 40 41 10-41 10-9 40-9-40-41-10 41-10Z" fill="currentColor"/><circle cx="70" cy="70" r="7" fill="#081426"/></g></svg>';
+  const explore = context.route === 'curiosidades';
+  for (const [key, title, caption, symbol] of [
+    ['trofeos', 'Trofeos y logros', assigned + ' de ' + prizes.length + ' trofeos adjudicados', hallCup()],
+    ['curiosidades', 'Curiosidades', stories.length + ' estadísticas de grupo', star],
+  ]) {
+    const button = action('', () => {
+      if (context.route !== key) context.go(key);
+    }, 'prizeHalf');
+    button.setAttribute('aria-pressed', String(context.route === key));
+    button.dataset.view = key;
+    button.setAttribute('aria-label', title + ' · ' + scope + ' · ' + caption);
+    button.append(symbol, box('hallTitle', el('small', scope), el('strong', title), el('span', caption)));
+    if (key === 'trofeos' && assigned) {
+      const faces = box('hallFaces');
+      for (const { p } of leaders) if (p.pool[0]) faces.append(art('splash', p.pool[0], p.pool[0]));
+      button.append(faces);
     }
-    banner.append(faces, box('hallHonors', el('small', 'Más trofeos · ' + leaders[0].n), names));
+    banner.append(button);
   }
-  const filters = box('hallFilters'),
-    gallery = box('awards hallGallery');
+  content.append(banner);
+  const filters = box('hallFilters'), gallery = box('awards hallGallery');
+  if (globalPage) {
+    const scopeSelect = selector('Ámbito de los reconocimientos',
+      [['', 'Histórico global'], ...scopes.map(s => [s.edition.id, 'SoloQ ' + s.edition.name])],
+      edition ? selected : '', id => {
+        context.changeScope(id);
+        content.replaceChildren();
+        trophies(context, id);
+        content.querySelector('.hallFilters select').focus({ preventScroll: true });
+      });
+    filters.append(scopeSelect);
+  }
+  if (explore) {
+    if (globalPage) content.append(filters);
+    return curiosities({ ...context, current: edition?.edition ?? current,
+      globalPage: globalPage && !edition, standings: participants, identity: person });
+  }
+  if (assigned) {
+    const names = box('hallNames');
+    for (const { p } of leaders) names.append(person(p));
+    content.append(box('prizeLeaders', el('small', 'Más trofeos · ' + leaders[0].n), names));
+  }
   let group = 'Todos',
     who = '';
   const chooser = selector(
@@ -241,19 +270,6 @@ export function trophies(context, selected = '') {
         'tab'
       )
     );
-  }
-  if (globalPage) {
-    const scopeSelect = selector(
-      'Ámbito de los trofeos',
-      [['', 'Histórico global'], ...scopes.map((s) => [s.edition.id, 'SoloQ ' + s.edition.name])],
-      selected,
-      (id) => {
-        content.replaceChildren();
-        trophies(context, id);
-        content.querySelector('.hallFilters select').focus({ preventScroll: true });
-      }
-    );
-    filters.append(scopeSelect);
   }
   filters.append(tabs);
   if (assigned) filters.append(chooser);
@@ -324,7 +340,7 @@ export function trophies(context, selected = '') {
     });
     if (!gallery.children.length) gallery.append(el('p', 'Sin trofeos para esta selección.', 'hint'));
   }
-  content.append(banner, filters, gallery);
+  content.append(filters, gallery);
   paint();
 }
 // Cada edición mantiene sus propios totales y su criterio de clasificación.

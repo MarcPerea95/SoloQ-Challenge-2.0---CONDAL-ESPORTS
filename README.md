@@ -1,9 +1,19 @@
-# Condal Esports · SoloQ Challenge 3.7.0
+# Condal Esports · SoloQ Challenge 3.7.1
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y curiosidades](archive.html#trofeos)
+
+## Actualización 3.7.1 · Banner interactivo y trayectoria
+
+Extrae la actualización sobre 3.7.0. Conserva las carpetas js y tests. No hay nuevas columnas de Sheets ni servicios externos.
+
+- En Trofeos y curiosidades pulsa la mitad izquierda para consultar los 16 trofeos o la derecha para consultar las seis curiosidades. Los enlaces #trofeos y #curiosidades siguen funcionando. En el Histórico se conserva la edición seleccionada al alternar. El Salón de la Fama mantiene su espacio exclusivo para los podios.
+- Abre Perfil de los jugadores y elige Trayectoria. [Ejemplo con Iker](index.html?sc=c2#perfiles?jugador=iker&seccion=Trayectoria). Cada tarjeta enlaza al perfil de esa edición.
+- El gráfico incluye winrate, KDA, daño y CS por minuto, visión, asesinatos, muertes y asistencias por partida. Los cambios se calculan respecto a la participación anterior. Para muertes una reducción aparece en verde. Un KDA perfecto se conserva como texto y no se le asigna una altura artificial.
+- Se usan los registros individuales de partidas válidas agrupados por playerId. No se promedian ratios entre ediciones. Las ausencias, ediciones pendientes y datos parciales no se convierten en ceros. Los puestos y puntos se presentan en sus propias tarjetas porque los reglamentos son distintos.
+- js/career.js se importa bajo demanda. Solo se guardan en memoria las ediciones cerradas. Para probarlo ejecuta node --test y comprueba el perfil de Juanjo sin partidas en el segundo torneo.
 
 ## Actualización 3.7.0 · Tarjetas para Discord y momentos destacados
 

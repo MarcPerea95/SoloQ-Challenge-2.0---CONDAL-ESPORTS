@@ -759,12 +759,6 @@ article .scroll {
     linear-gradient(90deg, #081526aa, transparent 38%, #03101ce0),
     linear-gradient(0deg, #0413238f, transparent);
 }
-.hallHonors {
-  margin-left: auto;
-  text-align: right;
-  max-width: 39%;
-  text-shadow: 0 1px 5px #000;
-}
 .hallNames {
   display: flex;
   justify-content: flex-end;
@@ -951,9 +945,6 @@ article .scroll {
   .hallCup {
     width: 90px;
   }
-  .hallHonors {
-    max-width: 34%;
-  }
   .hallTabs {
     gap: 14px;
   }
@@ -983,11 +974,6 @@ article .scroll {
   }
   .hallFaces:after {
     background: #05121d80;
-  }
-  .hallHonors {
-    max-width: 100%;
-    margin: 0;
-    text-align: left;
   }
   .hallNames {
     justify-content: flex-start;
@@ -3856,7 +3842,7 @@ dialog .profileFoot { display:flex; align-items:center; gap:8px; flex-wrap:wrap;
 .fullProfile > section { padding:0; }
 .fullProfile .details { background:var(--bg); padding:clamp(10px,2vw,28px); }
 .fullProfile .statGrid { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
-.fullProfile .innerTabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.fullProfile .innerTabs { grid-template-columns:repeat(5,minmax(0,1fr)); }
 .fullProfile .tab { min-height:48px; }
 .fullProfile .plot { height:clamp(160px,18vw,260px); }
 .fullProfile .statPair { font-size:14px; }
@@ -3960,8 +3946,6 @@ dialog .profileFoot { position:sticky; bottom:0; background:var(--panel); z-inde
 .tools nav a { display:flex; align-items:center; min-height:44px; padding:10px 0; line-height:1.15; }
 .tools nav a::after { bottom:0; }
 .tools #compact { flex-shrink:0; }
-.prizeSwitch { display:flex; gap:20px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
-.prizeSwitch button { min-height:44px; }
 .broadcastFeed { margin:16px 0; }
 .broadcastFeed summary { cursor:pointer; padding:12px 0; color:var(--season); font-weight:700; }
 .broadcastFeed .momentRail { display:grid; gap:8px; margin:0; }
@@ -3981,4 +3965,70 @@ dialog .profileFoot { position:sticky; bottom:0; background:var(--panel); z-inde
 }
 @media (max-width:345px) {
   .tools nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* El banner entero es el control. Cada mitad tiene el mismo espacio y una zona táctil continua. */
+.hallBanner.prizeBanner {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; gap:0;
+  min-height:0; border-color:var(--line); background:#081424;
+}
+.prizeHalf {
+  display:flex; align-items:center; position:relative; isolation:isolate; overflow:hidden;
+  gap:clamp(10px,2vw,30px); padding:clamp(16px,2.2vw,40px); min-width:0; height:100%;
+  min-height:196px; text-align:left; color:#d5e0eb; border-bottom:4px solid transparent;
+  background:linear-gradient(120deg,#132739,#091421);
+}
+.prizeHalf + .prizeHalf { border-left:1px solid #536376; }
+.prizeHalf[aria-pressed=true] {
+  border-bottom-color:var(--art-accent);
+  background:radial-gradient(ellipse at 12% 65%,color-mix(in srgb,var(--art-accent) 24%,transparent),transparent 70%),#102236;
+}
+.prizeHalf:focus-visible { outline:3px solid var(--art-accent); outline-offset:-6px; }
+.prizeHalf .hallFaces .fallback, .careerCard .storyPick .fallback { display:none; }
+.prizeHalf .hallFaces { opacity:.28; inset:0 0 0 35%; }
+.prizeHalf .hallCup { width:clamp(72px,8vw,130px); color:var(--art-accent); }
+.prizeHalf .hallTitle { min-width:0; text-shadow:0 2px 6px #03101f; }
+.prizeHalf .hallTitle strong {
+  display:block; font:italic 800 clamp(26px,3vw,54px)/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase; margin:9px 0; color:white;
+}
+.prizeHalf .hallTitle span { font-size:14px; }
+.prizeHalf:is([aria-pressed=true],:hover,:focus-visible) strong { color:var(--art-accent); }
+.prizeLeaders { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.prizeLeaders small,.prizeLeaders .hallNames { margin:0; }
+.career { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+.career h3 { margin:0 auto 0 0; }
+.career select { max-width:100%; min-height:44px; }
+.career > :is(div,p) { width:100%; margin:0; }
+.careerRow {
+  display:grid; grid-template-columns:45px 1fr 90px 100px 65px; gap:10px;
+  align-items:center; min-height:54px; text-align:right; font-variant-numeric:tabular-nums;
+}
+.careerRow b:first-child { text-align:left; }
+.careerTrack { background:var(--line); height:13px; border-radius:3px; overflow:hidden; }
+.careerTrack i { display:block; height:100%; background:var(--season); transform-origin:left; transform:scaleX(var(--ratio)); }
+.careerCards { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); }
+.careerCard { display:grid; gap:9px; padding:16px; background:var(--panel); border:1px solid var(--line); border-top:2px solid var(--season); }
+.careerCard a { color:var(--season); font-weight:700; }
+.careerCard small { margin:0; }
+.careerCard strong { font:italic 800 32px/1 'Barlow Condensed',sans-serif; }
+@media (prefers-reduced-motion:no-preference) {
+  .careerTrack i { animation:careerGrow 480ms var(--ease-out) backwards; }
+  @keyframes careerGrow { from { transform:scaleX(0); } }
+  .prizeHalf .hallTitle strong { transition:color 200ms ease, transform 300ms var(--ease-out); }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .prizeHalf:hover strong { transform:translateY(-3px); }
+}
+@media (max-width:850px) {
+  .prizeHalf { flex-direction:column; text-align:center; padding:18px 8px; gap:9px; }
+  .prizeHalf .hallTitle { display:flex; flex-direction:column; justify-content:space-between; flex:1; }
+  .prizeHalf .hallCup { width:60px; }
+  .prizeHalf .hallTitle strong { font-size:clamp(20px,5.6vw,30px); }
+  .prizeHalf .hallTitle span { font-size:12px; }
+  .prizeHalf .hallTitle small { margin:0; font-size:10px; letter-spacing:.6px; }
+  .fullProfile .innerTabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fullProfile .innerTabs .tab:last-child { grid-column:1/-1; }
+  .careerRow { grid-template-columns:1fr auto auto auto; font-size:13px; gap:7px; padding:8px 0; }
+  .careerTrack { grid-column:1/-1; grid-row:2; height:9px; }
 }

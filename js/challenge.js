@@ -1,4 +1,4 @@
-import { brand, editionHall, curiosities } from './stories.js';
+import { brand, editionHall } from './stories.js';
 import { shareTools } from './share.js?v=3.7.0';
 import { championPanel } from './matchups.js?v=3.4.1';
 import { groups, metric } from './metrics.js';
@@ -27,9 +27,9 @@ import { championsOf, bulletin, groupRecords, completeReading } from './highligh
 import { usesDifferential } from './score.js';
 import { stats } from './core.js';
 import { draw, statFilters } from './board.js';
-import { createProfile } from './profile.js?v=3.7.0';
+import { createProfile } from './profile.js?v=3.7.1';
 import { combatMap } from './map.js';
-import { trophies, hallOfFame, historyCompare } from './hall.js?v=3.7.0';
+import { trophies, hallOfFame, historyCompare } from './hall.js?v=3.7.1';
 import { players, historyURL, refreshMs, backupIcon, editions, current as home } from './config.js';
 import { countdown } from './timer.js';
 let aggregate = null,
@@ -95,6 +95,7 @@ const { quick: profile, full, selectProfile } = createProfile({
   rankCaption,
   getEditions: () => sets.map(set => set.edition),
   getStandings: () => standings,
+  getSets: () => sets,
   comparePlayers: (a, b) => {
     leftId = a;
     rightId = b;
@@ -475,7 +476,7 @@ function editionURL(e) {
   if (!globalPage && Object.hasOwn(sections(false, e), activeRoute())) u.hash = activeRoute();
   return u.href;
 }
-let lastRoute;
+let lastRoute, prizeScope = '';
 // El hash selecciona un panel y determina si se necesita la tabla principal.
 function render() {
   // Un veterano o debutante puede faltar en el archivo provisional.
@@ -493,6 +494,7 @@ function render() {
   }
   lastRoute = route;
   if (route === 'semanal' && content.querySelector('.weeklyTarget')) return;
+  const restorePrizeFocus = document.activeElement?.classList.contains('prizeHalf');
   content.replaceChildren();
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === '#' + (route === 'curiosidades' ? 'trofeos' : route)) a.setAttribute('aria-current', 'page');
@@ -508,17 +510,9 @@ function render() {
   if (globalPage && route === 'fama') return hallOfFame(context);
   if (route === 'fama') return editionHall(context);
   if (route === 'trofeos' || route === 'curiosidades') {
-    // Conservamos los dos enlaces antiguos dentro de una única pestaña del menú.
-    const switcher = box('prizeSwitch');
-    for (const [key, title] of [['trofeos','Trofeos'], ['curiosidades','Curiosidades']]) {
-      const button = action(title, () => go(key), 'tab');
-      button.setAttribute('aria-pressed', String(route === key));
-      switcher.append(button);
-    }
-    const panel = box('prizePanel');
-    content.append(switcher, panel);
-    const renderPrizes = route === 'trofeos' ? trophies : curiosities;
-    return renderPrizes({ ...context, content: panel });
+    trophies({ ...context, route, go, changeScope: id => { prizeScope = id; } }, prizeScope);
+    if (restorePrizeFocus) content.querySelector('.prizeHalf[aria-pressed=true]').focus({ preventScroll: true });
+    return;
   }
   if (!standings.length) {
     content.append(el('p', 'No hay participantes disponibles.', 'empty'));
