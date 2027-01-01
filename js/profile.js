@@ -1,3 +1,4 @@
+import { shareTools } from './share.js';
 import { championPanel, quickRivals } from './matchups.js?v=3.4.1';
 // Ficha de jugador. Recibe funciones para consultar la clasificación actual sin duplicarla.
 import { picks, el, box, action, selector, cards, champ, rankCell, diffBadge, art } from './ui.js';
@@ -17,6 +18,7 @@ export function createProfile({
   rawPoints,
   rankCaption,
   getStandings,
+  getEditions,
   comparePlayers,
 }) {
   // Un solo SVG por ficha. El cursor se mueve sin reconstruir el gráfico en cada gesto.
@@ -251,6 +253,21 @@ export function createProfile({
 
   let playerId, selected = 'Resumen', focusOnOpen = false;
 
+  // Separar inscripciones de partidas evita adjudicar el total global a cada cuenta.
+  function accountHistory(p) {
+    const panel = el('details', '', 'nickHistory');
+    panel.append(el('summary', 'Cuentas por edición'));
+    for (const edition of getEditions()) {
+      for (const a of edition.accounts.filter(a => a.playerId === p.id)) {
+        const games = p.gamesList.filter(g => g.edition === edition.id && g.accountId === a.accountId);
+        const label = a.rankingOnly ? 'Solo clasificación' : games.length ? games.length + ' PJ' : 'Sin partidas registradas';
+        panel.append(box('nickRow', el('b', code(edition)), el('span', a.riotId || a.gameName || 'N/D'), el('small', label)));
+      }
+    }
+    panel.append(el('small', 'Partidas de los registros individuales disponibles.'));
+    return panel;
+  }
+
   function quick(p, direction = 0) {
     const { cover, metrics } = overview(p);
     const list = getStandings();
@@ -292,7 +309,8 @@ export function createProfile({
       dialog.close();
       openFull();
     }, 'comparePlayer'));
-    dialog.querySelector('article').replaceChildren(cover, metrics, info, visual, foot);
+    dialog.querySelector('article').replaceChildren(cover, metrics, info, visual,
+      accountHistory(p), shareTools([p], globalPage ? null : current, () => ({ ficha: p.id })), foot);
     dialog.setAttribute('aria-label', 'Ficha rápida de ' + p.name);
     if (!dialog.open) dialog.showModal();
     if (direction) foot.children[direction < 0 ? 0 : 1].focus({ preventScroll: true });
@@ -413,7 +431,7 @@ export function createProfile({
         if (rawPoints) block.prepend(score);
         else block.append(score);
       }
-      block.append(el('p', 'Cuentas · ' + [...p.accounts].join(' · '), 'hint'));
+      block.append(accountHistory(p));
       if (coverage.length) block.append(el('p', 'Cobertura parcial · ' + coverage.join(' · '), 'hint'));
       return block;
     };

@@ -1,3 +1,4 @@
+import { shareTools } from './share.js';
 import { championPanel } from './matchups.js?v=3.4.1';
 import { groups, metric } from './metrics.js';
 // Controlador de ambas páginas. El atributo data-global activa el histórico.
@@ -16,7 +17,7 @@ import {
   art,
   leagueNames,
 } from './ui.js';
-import { format, code, day, pct, signed, duration } from './format.js';
+import { format, code, short, day, pct, signed, duration } from './format.js';
 import { motionEnabled, play, sparks, unfold, installMotion, present } from './motion.js';
 import { champions } from './catalog.js';
 import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js?v=3.4.0';
@@ -25,7 +26,7 @@ import { championsOf, highlights } from './highlights.js';
 import { usesDifferential } from './score.js';
 import { stats } from './core.js';
 import { draw, statFilters } from './board.js';
-import { createProfile } from './profile.js?v=3.4.1';
+import { createProfile } from './profile.js?v=3.5.0';
 import { combatMap } from './map.js';
 import { trophies, hallOfFame, historyCompare } from './hall.js';
 import { players, historyURL, refreshMs, backupIcon, editions, current as home } from './config.js';
@@ -91,6 +92,7 @@ const { quick: profile, full } = createProfile({
   useDiff,
   rawPoints,
   rankCaption,
+  getEditions: () => sets.map(set => set.edition),
   getStandings: () => standings,
   comparePlayers: (a, b) => {
     leftId = a;
@@ -291,6 +293,9 @@ function versus() {
   const categories = selector('Categoría de comparación',
     Object.keys(groups).map(name => [name, name]), comparisonGroup,
     value => { comparisonGroup = value; paint(); });
+  matrix.append(shareTools(players, globalPage ? null : current, () => ({
+    a: a.id, b: b.id, grupo: comparisonGroup, unidad: comparisonUnit
+  })));
   matrix.append(box('comparisonControls', categories, units), result);
 
   function row(title, values, showBars = true) {
@@ -321,6 +326,15 @@ function versus() {
       ]) row(label, players.map(p => p[key]));
       row('Oro/min', players.map(p => metric(p, 'gold', 'Economía', 'minute')));
       row('Campeones distintos', players.map(p => p.games ? p.picks.length : null));
+      row('Uso del principal (%)', players.map(p => p.games && p.picks.length
+        ? 100 * p.picks[0].games / p.games : null));
+      // El motor descarta las secuencias cuya cronología no es fiable.
+      row('Partidas < 20 min (%)', players.map(p => p.games && p.games === p.gamesList.length
+        ? 100 * p.gamesList.filter(g => g.seconds < 1200).length / p.games : null));
+      row('Racha de victorias', players.map(p => {
+        if (!p.hasStreakData || p.games !== p.gamesList.length) return null;
+        return p.records.length ? p.records[0].best + ' · ' + p.records.map(r => short(r.edition)).join(' / ') : 0;
+      }), false);
       row('Más jugado', players.map(p => p.pool[0] ?? null), false);
       return;
     }
@@ -409,8 +423,31 @@ async function weeklyView() {
   }
 }
 const defaultRoute = Object.keys(routes)[0];
-const activeRoute = () =>
-  Object.hasOwn(routes, location.hash.slice(1)) ? location.hash.slice(1) : defaultRoute;
+const activeRoute = () => {
+  const key = location.hash.slice(1).split('?')[0];
+  return Object.hasOwn(routes, key) ? key : defaultRoute;
+};
+// Consumir la selección una vez. Una actualización de Sheets no debe reabrir la ficha.
+function readShare() {
+  if (globalPage && !lastSignature) return; // Esperar al agregado o al respaldo definitivo.
+  const params = new URLSearchParams(location.hash.split('?')[1]);
+  if (!params.size || !standings.length) return;
+  const find = key => standings.find(p => p.id === params.get(key));
+  const a = find('a'), b = find('b'), player = find('ficha');
+  const route = activeRoute();
+  history.replaceState(history.state, '', '#' + route);
+  if (route === 'comparar' && a && b && a !== b) {
+    leftId = a.id;
+    rightId = b.id;
+    const group = params.get('grupo'), unit = params.get('unidad');
+    comparisonGroup = Object.hasOwn(groups, group) ? group : 'Resumen';
+    comparisonUnit = ['game', 'minute', 'total'].includes(unit) ? unit : 'game';
+  } else if (player) {
+    queueMicrotask(() => { if (activeRoute() === route) profile(player); });
+  } else {
+    $('#notice').textContent = 'Selección no disponible en esta edición.';
+  }
+}
 function go(route) {
   if (route !== activeRoute()) location.hash = route;
   else render();
@@ -425,6 +462,7 @@ function editionURL(e) {
 let lastRoute;
 // El hash selecciona un panel y determina si se necesita la tabla principal.
 function render() {
+  readShare();
   const route = activeRoute();
   // Una actualización de datos en la misma sección no debe distraer al lector.
   if (route !== lastRoute && motionEnabled()) {

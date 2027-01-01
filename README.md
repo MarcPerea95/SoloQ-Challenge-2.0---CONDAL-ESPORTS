@@ -1,9 +1,19 @@
-# Condal Esports · SoloQ Challenge 3.4.2
+# Condal Esports · SoloQ Challenge 3.5.0
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+
+## Actualización 3.5.0 · Identidad y duelos compartibles
+
+Extrae el paquete sobre 3.4.2 en la raíz y conserva la carpeta js. Publica los siete archivos juntos. No requiere ajustes de Sheets.
+
+- Las fichas rápidas y el resumen del perfil agrupan los Riot ID registrados por edición. Los PJ proceden de las partidas individuales válidas de cada cuenta. Un registro exclusivo del ranking queda identificado como tal.
+- En la ficha y en Comparar, «Copiar enlace» prepara una URL con los playerId. «Copiar para Discord» prepara texto Markdown y enlace para pegar manualmente. El resumen incluye al campeón más jugado y los datos generales, incluso al compartir una categoría detallada. El enlace abre los datos disponibles al consultarlo.
+- Prueba `index.html?sc=c2#clasificacion?ficha=iker` y `archive.html#comparar?a=marc&b=iker&grupo=Resumen&unidad=game`. Se consumen los parámetros al cargar para que la actualización automática no reabra el modal. Usa el botón de copia para conservar la selección.
+- Uso del principal mide el porcentaje de partidas con el campeón más jugado. Partidas cortas cuenta las válidas de menos de 20 minutos, excluidos remakes. La racha muestra el máximo de victorias consecutivas entre las ediciones con cronología fiable y cita su procedencia. Sin secuencias fiables aparece N/D. Si el total difiere del detalle, se omiten las métricas de duración y racha.
+- Comprobación manual en móvil y escritorio. Abre Cuentas por edición, cambia de jugador, copia el resumen, entra en Comparar, cambia la pareja, categoría y unidad y abre el enlace copiado en otra ventana.
 
 ## Actualización 3.4.2 · Encuadre de Némesis y Presa favorita
 

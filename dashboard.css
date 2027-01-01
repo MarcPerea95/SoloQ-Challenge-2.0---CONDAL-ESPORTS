@@ -3916,3 +3916,27 @@ dialog .profileFoot { position:sticky; bottom:0; background:var(--panel); z-inde
 .comparisonResult .duelHead { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr); align-items:center; gap:6px; overflow-wrap:anywhere; }
 .comparisonResult .duelHead span { text-align:center; }
 .comparisonResult .duelHead b:last-child { text-align:right; }
+
+/* Herramientas compactas de ficha y duelo. El campo manual solo aparece sin portapapeles. */
+.shareTools {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:12px;
+}
+.shareTools .action { min-height:44px; font-size:14px; }
+.shareTools span:empty { display:none; }
+.shareTools textarea { width:100%; min-height:90px; }
+.nickHistory { margin:12px; padding:10px; border:1px solid var(--line); }
+.nickHistory summary { cursor:pointer; padding:6px; font-weight:700; }
+.nickHistory .nickRow {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:10px 6px;
+  border-top:1px solid var(--line);
+  overflow-wrap:anywhere;
+}
