@@ -219,6 +219,7 @@ export const sections = (globalPage, edition) =>
   globalPage
     ? {
         resumen: 'Resumen',
+        trayectoria: 'Trayectoria',
         perfiles: 'Perfil de los jugadores',
         fama: 'Salón de la Fama',
         trofeos: 'Trofeos y logros',

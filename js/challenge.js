@@ -21,13 +21,13 @@ import {
 import { format, code, short, day, pct, signed, duration } from './format.js';
 import { motionEnabled, play, sparks, unfold, installMotion, present } from './motion.js';
 import { champions } from './catalog.js';
-import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js?v=3.6.0';
+import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js?v=3.7.2';
 import { historyPicks, totals, phase, applyHistory, readHistory } from './history.js';
 import { championsOf, bulletin, groupRecords, completeReading } from './highlights.js?v=3.7.0';
 import { usesDifferential } from './score.js';
 import { stats } from './core.js';
 import { draw, statFilters } from './board.js';
-import { createProfile } from './profile.js?v=3.7.1';
+import { createProfile } from './profile.js?v=3.7.2';
 import { combatMap } from './map.js';
 import { trophies, hallOfFame, historyCompare } from './hall.js?v=3.7.1';
 import { players, historyURL, refreshMs, backupIcon, editions, current as home } from './config.js';
@@ -95,7 +95,6 @@ const { quick: profile, full, selectProfile } = createProfile({
   rankCaption,
   getEditions: () => sets.map(set => set.edition),
   getStandings: () => standings,
-  getSets: () => sets,
   comparePlayers: (a, b) => {
     leftId = a;
     rightId = b;
@@ -442,6 +441,7 @@ const activeRoute = () => {
 };
 // Consumir la selección una vez. Una actualización de Sheets no debe reabrir la ficha.
 function readShare() {
+  if (activeRoute() === 'trayectoria') return;
   if (globalPage && !lastSignature) return; // Esperar al agregado o al respaldo definitivo.
   const params = new URLSearchParams(location.hash.split('?')[1]);
   if (!params.size || !standings.length) return;
@@ -506,6 +506,13 @@ function render() {
   $('#board').hidden = true;
   if (route === 'semanal') return weeklyView();
   const context = { sets, aggregate, editionURL, content, standings, identity, current, globalPage };
+  if (globalPage && route === 'trayectoria') {
+    const host = box('career');
+    content.append(host);
+    return import('./career.js?v=3.7.2').then(({ career }) => {
+      if (host.isConnected) career(host, sets, aggregate);
+    }).catch(() => { host.textContent = 'No se pudo cargar la trayectoria.'; });
+  }
   if (route === 'ediciones') return historyCompare(context);
   if (globalPage && route === 'fama') return hallOfFame(context);
   if (route === 'fama') return editionHall(context);
