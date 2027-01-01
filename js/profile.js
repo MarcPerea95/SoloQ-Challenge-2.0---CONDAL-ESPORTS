@@ -1,6 +1,7 @@
+import { profileURL } from './navigation.js';
 import { editions } from './config.js';
 import { phase } from './history.js';
-import { shareTools } from './share.js?v=3.7.0';
+import { shareTools } from './share.js?v=3.8.0';
 import { championPanel, quickRivals } from './matchups.js?v=3.4.1';
 // Ficha de jugador. Recibe funciones para consultar la clasificación actual sin duplicarla.
 import { picks, el, box, action, selector, cards, champ, rankCell, diffBadge, art } from './ui.js';
@@ -253,17 +254,30 @@ export function createProfile({
     return { cover, metrics };
   }
 
-  let playerId, selected = 'Resumen', focusOnOpen = false;
+  let playerId,
+    selected = 'Resumen',
+    focusOnOpen = false;
 
   // Separar inscripciones de partidas evita adjudicar el total global a cada cuenta.
   function accountHistory(p) {
     const panel = el('details', '', 'nickHistory');
     panel.append(el('summary', 'Cuentas por edición'));
     for (const edition of getEditions()) {
-      for (const a of edition.accounts.filter(a => a.playerId === p.id)) {
-        const games = p.gamesList.filter(g => g.edition === edition.id && g.accountId === a.accountId);
-        const label = a.rankingOnly ? 'Solo clasificación' : games.length ? games.length + ' PJ' : 'Sin partidas registradas';
-        panel.append(box('nickRow', el('b', code(edition)), el('span', a.riotId || a.gameName || 'N/D'), el('small', label)));
+      for (const a of edition.accounts.filter((a) => a.playerId === p.id)) {
+        const games = p.gamesList.filter((g) => g.edition === edition.id && g.accountId === a.accountId);
+        const label = a.rankingOnly
+          ? 'Solo clasificación'
+          : games.length
+            ? games.length + ' PJ'
+            : 'Sin partidas registradas';
+        panel.append(
+          box(
+            'nickRow',
+            el('b', code(edition)),
+            el('span', a.riotId || a.gameName || 'N/D'),
+            el('small', label)
+          )
+        );
       }
     }
     panel.append(el('small', 'Partidas de los registros individuales disponibles.'));
@@ -278,24 +292,19 @@ export function createProfile({
 
   // Cada página conserva su propio motor de clasificación. Solo viajan la identidad y la vista.
   function editionPicker(p, popup = false) {
-    const available = editions.filter(e => e.accounts.some(a => a.playerId === p.id));
-    const hasHistory = available.some(e => phase(e) !== 'Pendiente de inicio');
-    const choices = editions.map(e => [e.id, 'SoloQ ' + e.name]);
+    const available = editions.filter((e) => e.accounts.some((a) => a.playerId === p.id));
+    const hasHistory = available.some((e) => phase(e) !== 'Pendiente de inicio');
+    const choices = editions.map((e) => [e.id, 'SoloQ ' + e.name]);
     choices.push(['global', 'Histórico global']);
     const origin = globalPage ? 'global' : current.id;
-    const select = selector('Edición del perfil', choices, origin, id => {
-      const global = id === 'global';
-      const url = new URL(global ? 'archive.html' : 'index.html', location.href);
-      if (!global) url.searchParams.set('sc', id);
-      const route = popup ? (global ? 'resumen' : 'clasificacion') : 'perfiles';
-      const params = popup ? { ficha: p.id } : { jugador: p.id, seccion: selected };
-      url.hash = route + '?' + new URLSearchParams(params);
+    const select = selector('Edición del perfil', choices, origin, (id) => {
+      const url = profileURL(id === 'global' ? null : id, p.id, popup, selected);
       select.value = origin;
       location.assign(url.href);
     });
     for (const option of select.options) {
       const archive = option.value === 'global';
-      const enabled = archive ? hasHistory : available.some(e => e.id === option.value);
+      const enabled = archive ? hasHistory : available.some((e) => e.id === option.value);
       if (!enabled && option.value !== origin) {
         option.disabled = true;
         option.textContent += archive ? ' · Sin datos' : ' · Sin inscripción';
@@ -311,11 +320,21 @@ export function createProfile({
     const list = getStandings();
     const pos = list.indexOf(p);
     const info = box('quickInfo', editionPicker(p, true));
-    if (useDiff) info.append(box('diffLine', 'Rango inicial', p.initial ? rankCell(p.initial) : 'Pendiente'));
+    if (useDiff)
+      info.append(box('diffLine', 'Rango inicial', p.initial ? rankCell(p.initial) : 'Pendiente'));
     if (p.pool.length) {
       const main = p.picks[0];
-      info.append(box('diffLine', box('quickMain', el('small', 'Más jugados'),
-        el('b', main.name + ' · ' + main.games + ' PJ · ' + pct(main.wr) + ' V')), picks(p)));
+      info.append(
+        box(
+          'diffLine',
+          box(
+            'quickMain',
+            el('small', 'Más jugados'),
+            el('b', main.name + ' · ' + main.games + ' PJ · ' + pct(main.wr) + ' V')
+          ),
+          picks(p)
+        )
+      );
     }
     if (p.recent.length) {
       const form = box('form');
@@ -334,19 +353,35 @@ export function createProfile({
     const foot = box('profileFoot');
     if (list.length > 1) {
       for (const delta of [-1, 1]) {
-        const arrow = action(delta < 0 ? '←' : '→', () =>
-          quick(list[(pos + delta + list.length) % list.length], delta), 'stepPlayer');
+        const arrow = action(
+          delta < 0 ? '←' : '→',
+          () => quick(list[(pos + delta + list.length) % list.length], delta),
+          'stepPlayer'
+        );
         arrow.setAttribute('aria-label', delta < 0 ? 'Jugador anterior' : 'Jugador siguiente');
         foot.append(arrow);
       }
     }
-    foot.append(action('Ver perfil completo', () => {
-      selectProfile(p.id);
-      dialog.close();
-      openFull();
-    }, 'comparePlayer'));
-    dialog.querySelector('article').replaceChildren(cover, metrics, info, visual,
-      accountHistory(p), shareTools([p], globalPage ? null : current, () => ({ ficha: p.id })), foot);
+    foot.append(
+      action(
+        'Ver perfil completo',
+        () => {
+          selectProfile(p.id);
+          dialog.close();
+          openFull();
+        },
+        'comparePlayer'
+      )
+    );
+    dialog.querySelector('article').replaceChildren(
+      cover,
+      metrics,
+      info,
+      visual,
+      accountHistory(p),
+      shareTools([p], globalPage ? null : current, () => ({ ficha: p.id })),
+      foot
+    );
     dialog.setAttribute('aria-label', 'Ficha rápida de ' + p.name);
     if (!dialog.open) dialog.showModal();
     if (direction) foot.children[direction < 0 ? 0 : 1].focus({ preventScroll: true });
@@ -357,18 +392,23 @@ export function createProfile({
   // La selección se conserva por identidad aunque cambie la clasificación.
   function full(host) {
     const standings = getStandings();
-    const p = standings.find(person => person.id === playerId) ?? standings[0];
+    const p = standings.find((person) => person.id === playerId) ?? standings[0];
     playerId = p.id;
     const { cover, metrics } = overview(p);
-    const chooser = selector('Seleccionar jugador', standings.map(person => [person.id, person.name]),
-      p.id, id => {
+    const chooser = selector(
+      'Seleccionar jugador',
+      standings.map((person) => [person.id, person.name]),
+      p.id,
+      (id) => {
         playerId = id;
         full(host);
         host.querySelector('.profileTools select').focus({ preventScroll: true });
-      });
+      }
+    );
     const tools = box('profileTools', el('h2', 'Perfil de los jugadores'), chooser, editionPicker(p));
-    const other = standings.find(person => person !== p);
-    if (other) tools.append(action('Comparar jugadores', () => comparePlayers(p.id, other.id), 'comparePlayer'));
+    const other = standings.find((person) => person !== p);
+    if (other)
+      tools.append(action('Comparar jugadores', () => comparePlayers(p.id, other.id), 'comparePlayer'));
     const body = el('section'),
       tabs = box('innerTabs'),
       details = box('details');
@@ -483,7 +523,6 @@ export function createProfile({
       for (const [label, b] of buttons) b.setAttribute('aria-pressed', String(label === title));
       details.replaceChildren(views[title]());
       details.scrollTop = 0;
-
     }
     for (const title of Object.keys(views)) {
       const tab = action(title, () => show(title), 'tab');
@@ -492,7 +531,11 @@ export function createProfile({
     }
     body.append(metrics, tabs, details);
     const page = el('article', '', 'fullProfile');
-    page.append(cover, body, shareTools([p], globalPage ? null : current, () => ({ ficha: p.id })));
+    page.append(
+      cover,
+      body,
+      shareTools([p], globalPage ? null : current, () => ({ ficha: p.id }))
+    );
     host.replaceChildren(tools, page);
     show(Object.hasOwn(views, selected) ? selected : 'Resumen');
     if (focusOnOpen) {

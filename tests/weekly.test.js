@@ -42,11 +42,17 @@ test('Los empates comparten posición y los ausentes no obtienen puesto', () => 
   );
 });
 
-import { sampleWeeks } from '../js/weekly-demo.js';
 const weeklyBlocks = Object.entries({
-  Games: '4,0,2,', Wins: '3,0,0,', Kills: '8,0,6,', Assists: '4,0,2,',
-  Deaths: '3,0,0,', Rank: 'IRON IV 0,IRON IV 0,GOLD III 45,', Score: '-945,-945,+400,',
-}).map(([key, cells]) => '#,Player,Week 1,Week 2,Week 3,Week 4,' + key + '\n1,Maki,' + cells + ',').join('\n');
+  Games: '4,0,2,',
+  Wins: '3,0,0,',
+  Kills: '8,0,6,',
+  Assists: '4,0,2,',
+  Deaths: '3,0,0,',
+  Rank: 'IRON IV 0,IRON IV 0,GOLD III 45,',
+  Score: '-945,-945,+400,',
+})
+  .map(([key, cells]) => '#,Player,Week 1,Week 2,Week 3,Week 4,' + key + '\n1,Maki,' + cells + ',')
+  .join('\n');
 
 test('Los cierres admiten negativos y semanas de descanso sin alterar los ratios', () => {
   const d = readWeekly(weeklyBlocks, ['Maki']);
@@ -59,14 +65,18 @@ test('Los cierres admiten negativos y semanas de descanso sin alterar los ratios
 test('El diferencial semanal usa el ajuste del torneo solo con base confirmada', () => {
   const csv = weeklyBlocks.replace(',Score', ',SinPuntos');
   assert.equal(readWeekly(csv, ['Maki'])[6][0][0], null);
-  const edition = { accounts: [{ playerId: 'maki' }], adjustment: 400,
-    initialRanks: { maki: { level: 3, div: 1, lp: 45 } } };
+  const edition = {
+    accounts: [{ playerId: 'maki' }],
+    adjustment: 400,
+    initialRanks: { maki: { level: 3, div: 1, lp: 45 } },
+  };
   assert.deepEqual(readWeekly(csv, ['Maki'], edition)[6][0], [-945, -945, 400, null]);
 });
 
-test('La demo semanal conserva empates y no rellena el CSV real', () => {
-  const demo = sampleWeeks(['Maki','Laia','Marc']);
-  assert.equal(demo[6][0][1], demo[6][2][1]);
-  assert.equal(place(demo[6].map(row => row[1]), 2), 2);
-  assert.equal(readWeekly(csv, names)[6].flat().every(n => n === null), true);
+test('Un bloque ausente de puntuación queda vacío', () => {
+  assert.ok(
+    readWeekly(csv, names)[6]
+      .flat()
+      .every((n) => n === null)
+  );
 });

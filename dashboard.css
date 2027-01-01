@@ -53,7 +53,6 @@ header a:hover {
   text-transform: uppercase;
   letter-spacing: 0.6px;
 }
-.tools nav { min-width:0; flex-wrap:wrap; overflow:visible; }
 nav a,
 .tab {
   font:
@@ -728,11 +727,6 @@ article .scroll {
   display: block;
   width: 100%;
 }
-.hallTitle h2 {
-  color: var(--art-accent);
-  font-size: clamp(38px, 4vw, 70px);
-  margin: 7px 0 12px;
-}
 .hallBanner small {
   color: var(--art-accent);
   font-size: 11px;
@@ -961,12 +955,6 @@ article .scroll {
   }
   .hallTitle {
     flex: 1;
-  }
-  .hallTitle h2 {
-    font-size: 31px;
-  }
-  .hallTitle div {
-    font-size: 12px;
   }
   .hallFaces {
     inset: 0;
@@ -3937,6 +3925,7 @@ dialog .profileFoot { position:sticky; bottom:0; background:var(--panel); z-inde
 
 /* La navegación crece en altura. Las tablas de datos mantienen su propio desplazamiento. */
 .tools nav {
+  min-width:0;
   flex:1 1 auto;
   flex-wrap:wrap;
   overflow:visible;

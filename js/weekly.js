@@ -12,10 +12,9 @@ const fmt = (n) => (n == null ? '—' : format(n));
 const key = 'condal-weekly';
 
 // El componente se desmonta al abandonar la pestaña.
-export function mountWeekly(target, edition, demo = false) {
+export function mountWeekly(target, edition) {
   const view = document.createElement(key);
   view.edition = edition;
-  view.demo = demo;
   target.replaceChildren(view);
 }
 class Weekly extends HTMLElement {
@@ -28,14 +27,11 @@ class Weekly extends HTMLElement {
       $ = (id) => root.getElementById(id);
     const { names, rankingsURL } = weeklySource(this.edition);
     const start = Date.parse(this.edition.start);
-    const demo = this.demo;
     const order = [6, 'general', 7, 8, 9, 0, 1, 2, 3, 4, 5];
     root.innerHTML = `
-      <link rel="stylesheet" href="${new URL('../weekly.css?v=3.6.1', import.meta.url)}">
+      <link rel="stylesheet" href="${new URL('../weekly.css?v=3.8.0', import.meta.url)}">
       <div class="row"><h2>Progresión <em>semanal</em></h2>
-      <label>Estadística <select id="metric">${order.map(id => '<option value="' + id + '">' + (id === 'general' ? 'Posición general' : metrics[id][1]) + '</option>').join('')}</select></label></div>
-      <div class="demoBar"><button id="demo" aria-pressed="${demo}">${demo ? 'Salir de la demo' : 'Probar demo'}</button>
-        <strong>${demo ? 'DEMO · Datos ficticios de cuatro semanas' : 'Datos de competición'}</strong></div>
+      <label>Estadística <select id="metric">${order.map((id) => '<option value="' + id + '">' + (id === 'general' ? 'Posición general' : metrics[id][1]) + '</option>').join('')}</select></label></div>
       <p id="notice" role="status"></p>
       <div id="view" hidden>
         <div class="layout"><section><div class="row"><h3>Evolución</h3>
@@ -48,7 +44,6 @@ class Weekly extends HTMLElement {
         <p id="info"></p></section></div>
         <small id="caption"></small>
       </div>`;
-    $('demo').onclick = () => mountWeekly(this.parentElement, this.edition, !demo);
     let data,
       week = 0,
       rank = false,
@@ -59,7 +54,7 @@ class Weekly extends HTMLElement {
       loading = false,
       controller;
     const general = () => $('metric').value === 'general';
-    const metric = () => general() ? 6 : Number($('metric').value);
+    const metric = () => (general() ? 6 : Number($('metric').value));
     const display = (i, w) => {
       const n = value(i, w);
       if (n == null) return '—';
@@ -76,7 +71,7 @@ class Weekly extends HTMLElement {
     const point = (i, w) => (rank ? position(i, w) : value(i, w));
     const color = (i) =>
       palettes[this.hasAttribute('light') ? 1 : 0][i] ?? 'hsl(' + i * 137.5 + ' 65% 55%)';
-    const hasGames = (w) => [1, 6, 7].some(m => data[m].some(row => row[w] != null));
+    const hasGames = (w) => [1, 6, 7].some((m) => data[m].some((row) => row[w] != null));
     // La escala se calcula con todos los jugadores para que no salte al seleccionar una línea.
     function paintChart() {
       if (!data || $('view').hidden) return;
@@ -90,7 +85,9 @@ class Weekly extends HTMLElement {
         return;
       }
       const step = metrics[metric()][3];
-      const min = rank ? 1 : Math.max(metric() === 6 ? -Infinity : 0, Math.floor(Math.min(...values) / step - 0.5) * step);
+      const min = rank
+        ? 1
+        : Math.max(metric() === 6 ? -Infinity : 0, Math.floor(Math.min(...values) / step - 0.5) * step);
       const max = rank
         ? Math.max(2, names.length)
         : min + 4 * step * Math.ceil((Math.max(...values) - min + step / 2) / (4 * step));
@@ -146,7 +143,9 @@ class Weekly extends HTMLElement {
         return;
       }
       if (follow || !hasGames(week)) week = latest;
-      const ids = names.map((_, i) => i).sort((a, b) => (value(b, week) ?? -Infinity) - (value(a, week) ?? -Infinity));
+      const ids = names
+        .map((_, i) => i)
+        .sort((a, b) => (value(b, week) ?? -Infinity) - (value(a, week) ?? -Infinity));
       const unit = metrics[metric()][2];
       $('unit').textContent = unit;
       $('title').textContent = 'Semana ' + (week + 1);
@@ -192,15 +191,24 @@ class Weekly extends HTMLElement {
           ([7, 8].includes(metric()) ? '' : ' ' + unit) +
           '.'
         : 'Sin datos para esta semana.';
-      $('caption').textContent = ({
-        6: 'Posición general por puntuación de cierre semanal. Los empates comparten puesto.',
-        7: 'El eje muestra LP equivalentes desde Hierro IV. La tabla indica el rango y los LP del cierre.',
-        8: 'Victorias de la semana divididas entre las partidas de esa semana.',
-        9: 'KDA semanal = (asesinatos + asistencias) / muertes. Con cero muertes se divide entre uno.',
-      })[metric()] ?? 'Los puestos corresponden a la estadística elegida.';
+      $('caption').textContent =
+        {
+          6: 'Posición general por puntuación de cierre semanal. Los empates comparten puesto.',
+          7: 'El eje muestra LP equivalentes desde Hierro IV. La tabla indica el rango y los LP del cierre.',
+          8: 'Victorias de la semana divididas entre las partidas de esa semana.',
+          9: 'KDA semanal = (asesinatos + asistencias) / muertes. Con cero muertes se divide entre uno.',
+        }[metric()] ?? 'Los puestos corresponden a la estadística elegida.';
       if (!data[metric()].flat().some(Number.isFinite)) {
-        const missing = {6: 'Score o Rank con rango inicial', 7: 'Rank', 8: 'Wins', 9: 'Kills, Deaths y Assists'};
-        $('caption').textContent = 'Sin valores publicados. Revisa en Rankings el bloque ' + (missing[metric()] ?? metrics[metric()][0]) + '.';
+        const missing = {
+          6: 'Score o Rank con rango inicial',
+          7: 'Rank',
+          8: 'Wins',
+          9: 'Kills, Deaths y Assists',
+        };
+        $('caption').textContent =
+          'Sin valores publicados. Revisa en Rankings el bloque ' +
+          (missing[metric()] ?? metrics[metric()][0]) +
+          '.';
       }
       paintChart();
     }
@@ -279,18 +287,6 @@ class Weekly extends HTMLElement {
         return;
       clearTimeout(timer);
 
-      if (demo) {
-        if (data) return;
-        try {
-          const { sampleWeeks } = await import('./weekly-demo.js?v=3.6.1');
-          if (!this.isConnected) return;
-          data = sampleWeeks(names);
-          render();
-        } catch {
-          $('notice').textContent = 'No se pudo cargar la demo. Comprueba js/weekly-demo.js.';
-        }
-        return;
-      }
       if (Date.now() < start) {
         $('notice').textContent =
           'Pendiente de inicio · Las estadísticas semanales estarán disponibles a partir del ' +
@@ -306,7 +302,11 @@ class Weekly extends HTMLElement {
       const timeout = setTimeout(() => controller.abort(), 15000);
       if (!data) $('notice').textContent = 'Consultando Rankings…';
       try {
-        const next = await csv(rankingsURL, (text) => readWeekly(text, names, this.edition), controller.signal);
+        const next = await csv(
+          rankingsURL,
+          (text) => readWeekly(text, names, this.edition),
+          controller.signal
+        );
         if (!this.isConnected) return;
         // Al comenzar quizá solo haya jugado una persona. Dar prioridad a
         // quienes ya tienen datos, sin cambiar la selección en cada recarga.

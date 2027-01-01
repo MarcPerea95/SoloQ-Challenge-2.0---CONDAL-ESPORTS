@@ -325,9 +325,6 @@ button:disabled {
   }
 }
 
-.demoBar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:12px 0; }
-.demoBar strong { color:var(--gold); }
-.demoBar:has([aria-pressed=true]) { border:1px dashed var(--gold); padding:10px; }
 .layout > section, .row label { min-width:0; }
 #metric { max-width:100%; }
 #graph { overflow:visible; }

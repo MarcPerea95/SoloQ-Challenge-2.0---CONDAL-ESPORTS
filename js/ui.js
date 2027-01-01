@@ -1,9 +1,8 @@
 // Elementos visuales reutilizables para las dos páginas.
-import { dragonVersion, hasLocalIcon } from './config.js';
+import { imageSources } from './images.js';
 import { divisions } from './score.js';
 import { format, signed } from './format.js';
 export const $ = (q) => document.querySelector(q);
-const cdn = 'https://ddragon.leagueoflegends.com/cdn/';
 
 export function el(tag, text = '', className = '') {
   const node = document.createElement(tag);
@@ -21,27 +20,15 @@ export function art(kind, id, caption, backup = null) {
     img.loading = 'lazy';
     img.width = img.height = 36;
   }
-  const file = id + (isSplash ? '.jpg' : '.png');
-  const remote =
-    cdn +
-    (isSplash ? 'img/champion/splash/' + id + '_0.jpg' : dragonVersion + '/img/' + kind + '/' + file);
   img.alt = isSplash ? '' : caption;
   img.title = caption;
-  const profileIcon = kind === 'profileicon';
-  // Los iconos del archivo más recientes se sirven directamente desde Data Dragon.
-  const fromCDN = profileIcon && !hasLocalIcon(id);
-  let triedRemote = fromCDN;
+  const sources = imageSources(kind, id, backup);
   img.onerror = () => {
-    if (!triedRemote) {
-      triedRemote = true;
-      img.src = remote;
-    } else if (backup != null && backup !== Number(id)) {
-      img.src = './assets/' + backup + '.png';
-      backup = null;
-    } else if (isSplash) img.replaceWith(art('champion', id, caption));
+    if (sources.length) img.src = sources.shift();
+    else if (isSplash) img.replaceWith(art('champion', id, caption));
     else img.replaceWith(el('span', caption.slice(0, 2), 'fallback'));
   };
-  img.src = fromCDN ? remote : './assets/' + file;
+  img.src = sources.shift();
   return img;
 }
 export function picks(p) {

@@ -2,21 +2,18 @@
 export const pct = (n) => (n == null ? 'N/D' : format(n) + ' %');
 export const short = (id) => id.replace(/^c/i, 'SC');
 export const code = (e) => short(e.id);
-export const day = (g) =>
-  new Date(g.time).toLocaleDateString('es-ES', {
-    timeZone: 'Europe/Madrid',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+// Las tablas llaman a estos formatos cientos de veces en cada actualización.
+const numbers = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+const dates = new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'Europe/Madrid',
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+export const day = (g) => dates.format(new Date(g.time));
 export const duration = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
-export const format = (n) =>
-  n == null
-    ? 'N/D'
-    : typeof n === 'number'
-      ? n.toLocaleString('es-ES', { maximumFractionDigits: 2 })
-      : n;
+export const format = (n) => (n == null ? 'N/D' : typeof n === 'number' ? numbers.format(n) : n);
 export function signed(value) {
   return value == null ? '—' : (value > 0 ? '+' : '') + format(value);
 }

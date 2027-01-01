@@ -64,8 +64,8 @@ export function roster(sets, globalPage = false) {
     const s = stats(p.gamesList),
       picks = byChampion(p.gamesList);
     Object.assign(p, s, {
-      // SC2 conserva el diferencial de quien no participó, pero no le asigna puesto.
-      didNotPlay: edition?.id === 'c2' && s.games === 0 && p.rank?.officialGames === 0,
+      // SC2 exige que tanto el detalle como el cierre confirmen la ausencia.
+      didNotPlay: edition?.excludeInactive === true && s.games === 0 && p.rank?.officialGames === 0,
       w: s.wins,
       l: s.losses,
       picks,
@@ -222,8 +222,8 @@ export const sections = (globalPage, edition) =>
         trayectoria: 'Trayectoria',
         perfiles: 'Perfil de los jugadores',
         fama: 'Salón de la Fama',
-        trofeos: 'Trofeos y logros',
-        curiosidades: 'Curiosidades', 
+        trofeos: 'Trofeos y curiosidades',
+        curiosidades: 'Curiosidades',
         ediciones: 'Comparar ediciones',
         comparar: 'Comparar jugadores',
         campeones: 'Campeones',
@@ -239,6 +239,6 @@ export const sections = (globalPage, edition) =>
         mapa: 'Mapa de combate',
         fama: 'Salón de la Fama',
         curiosidades: 'Curiosidades',
-        trofeos: 'Trofeos',
+        trofeos: 'Trofeos y curiosidades',
         partidas: 'Partidas',
       };

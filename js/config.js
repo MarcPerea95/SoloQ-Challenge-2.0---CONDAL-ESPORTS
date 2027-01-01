@@ -102,7 +102,11 @@ const sc3Accounts = liveAccounts('c3', [
   'juliazilian#2803',
 ]);
 // Las cuentas del archivo se identifican por edición aunque se repita el nick.
-function closedEdition(n, rows, { events = false, matchups = false, rankingFormat = 'tier' } = {}) {
+function closedEdition(
+  n,
+  rows,
+  { events = false, matchups = false, excludeInactive = false, rankingFormat = 'tier' } = {}
+) {
   const id = 'c' + n;
   // Las ediciones cerradas se sirven desde el propio sitio, sin peticiones a Sheets.
   const base = new URL('../data/archive/sc' + n + '-', import.meta.url).href;
@@ -117,6 +121,7 @@ function closedEdition(n, rows, { events = false, matchups = false, rankingForma
     events: events ? base + 'events.csv' : '',
     matchups: matchups ? base + 'matchups.csv' : '',
     rankingFormat,
+    excludeInactive,
     accounts: rows.map((row) =>
       typeof row === 'string'
         ? account(id, row)
@@ -126,6 +131,8 @@ function closedEdition(n, rows, { events = false, matchups = false, rankingForma
 }
 // Los rangos iniciales se expresan como { level, div, lp } según score.js.
 // Una fuente de capturas vacía deja la puntuación pendiente.
+// Al archivar, conserva las fechas, cuentas y reglas. Cambia status y las fuentes por copias locales.
+// Para otra edición, crea un objeto nuevo, usa otro id y añádelo al final de editions.
 const sc3 = {
   id: 'c3',
   name: 'Challenge 3',
@@ -137,7 +144,8 @@ const sc3 = {
   minSeconds: 180,
   adjustment: 400,
   resetToIron: true,
-  matchups: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQthAsTy4V6huWj4VLZ5aB8GLtkw93e2GF9AUKn-f1SEbFKIVntT3nga4mHW_csHrmqOuFdY9oSm-KN/pub?gid=80368783&single=true&output=csv',
+  matchups:
+    'https://docs.google.com/spreadsheets/d/e/2PACX-1vQthAsTy4V6huWj4VLZ5aB8GLtkw93e2GF9AUKn-f1SEbFKIVntT3nga4mHW_csHrmqOuFdY9oSm-KN/pub?gid=80368783&single=true&output=csv',
   weeklyGid: '1081980457',
   // Referencia de la temporada anterior por playerId. No se actualiza con las partidas.
   initialRanks: {
@@ -190,7 +198,7 @@ export const editions = [
       },
       'FableDot#EUW',
     ],
-    { events: true, matchups: true, rankingFormat: 'points' }
+    { events: true, matchups: true, excludeInactive: true, rankingFormat: 'points' }
   ),
   sc3,
 ];

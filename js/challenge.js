@@ -1,7 +1,7 @@
 import { brand, editionHall } from './stories.js';
-import { shareTools } from './share.js?v=3.7.0';
+import { comparisonState } from './comparison.js';
+import { readHash, viewURL } from './navigation.js';
 import { championPanel } from './matchups.js?v=3.4.1';
-import { groups, metric } from './metrics.js';
 // Controlador de ambas páginas. El atributo data-global activa el histórico.
 import { csv } from './io.js';
 import {
@@ -18,16 +18,16 @@ import {
   art,
   leagueNames,
 } from './ui.js';
-import { format, code, short, day, pct, signed, duration } from './format.js';
+import { format, code, day, pct, signed, duration } from './format.js';
 import { motionEnabled, play, sparks, unfold, installMotion, present } from './motion.js';
 import { champions } from './catalog.js';
-import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js?v=3.7.2';
+import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js';
 import { historyPicks, totals, phase, applyHistory, readHistory } from './history.js';
-import { championsOf, bulletin, groupRecords, completeReading } from './highlights.js?v=3.7.0';
+import { championsOf, bulletin, groupRecords, completeReading } from './highlights.js';
 import { usesDifferential } from './score.js';
 import { stats } from './core.js';
 import { draw, statFilters } from './board.js';
-import { createProfile } from './profile.js?v=3.7.2';
+import { createProfile } from './profile.js?v=3.8.0';
 import { combatMap } from './map.js';
 import { trophies, hallOfFame, historyCompare } from './hall.js?v=3.7.1';
 import { players, historyURL, refreshMs, backupIcon, editions, current as home } from './config.js';
@@ -84,7 +84,12 @@ function tick() {
 }
 let clockVisible = false;
 
-const { quick: profile, full, selectProfile } = createProfile({
+const comparison = comparisonState();
+const {
+  quick: profile,
+  full,
+  selectProfile,
+} = createProfile({
   openFull: () => go('perfiles'),
   dialog,
   identity,
@@ -93,11 +98,10 @@ const { quick: profile, full, selectProfile } = createProfile({
   useDiff,
   rawPoints,
   rankCaption,
-  getEditions: () => sets.map(set => set.edition),
+  getEditions: () => sets.map((set) => set.edition),
   getStandings: () => standings,
   comparePlayers: (a, b) => {
-    leftId = a;
-    rightId = b;
+    comparison.select(a, b);
     go('comparar');
   },
 });
@@ -131,10 +135,16 @@ function podium(people) {
     podium.append(hero);
   }
 }
-let lastSnapshot = null, news = [], freshNews = false;
+let lastSnapshot = null,
+  news = [],
+  freshNews = false;
 const titles = {
-  league: 'Ascenso de liga', penta: 'Pentakill', record: 'Récord personal',
-  group: 'Récord de la edición', leader: 'Nuevo líder', tie: 'Liderato compartido'
+  league: 'Ascenso de liga',
+  penta: 'Pentakill',
+  record: 'Récord personal',
+  group: 'Récord de la edición',
+  leader: 'Nuevo líder',
+  tie: 'Liderato compartido',
 };
 
 // Guardar referencias por ID permite abrir la ficha más reciente, incluso en un hito anterior.
@@ -145,16 +155,28 @@ function showMoments(items) {
   details.open = !archive;
   details.append(el('summary', archive ? 'Momentos de la edición' : 'Últimos hitos · Esta sesión'));
   for (const { kind, id, value, stamp } of items) {
-    const p = standings.find(q => q.id === id);
+    const p = standings.find((q) => q.id === id);
     if (!p) continue;
-    const label = kind === 'league' ? leagueNames[value] : kind === 'penta' ? '× ' + value :
-      ['leader', 'tie'].includes(kind) ? signed(value) + ' pts' : value + ' asesinatos en una partida';
+    const label =
+      kind === 'league'
+        ? leagueNames[value]
+        : kind === 'penta'
+          ? '× ' + value
+          : ['leader', 'tie'].includes(kind)
+            ? signed(value) + ' pts'
+            : value + ' asesinatos en una partida';
     const item = box('moment', el('small', titles[kind]), identity(p), el('b', label));
     if (stamp) item.append(el('span', stamp, 'hint'));
     item.dataset.kind = kind;
     rail.append(item);
   }
-  if (!archive) rail.append(action('Borrar hitos', () => { details.remove(); news = []; }));
+  if (!archive)
+    rail.append(
+      action('Borrar hitos', () => {
+        details.remove();
+        news = [];
+      })
+    );
   details.append(rail);
   content.prepend(details);
   if (!freshNews || archive) return;
@@ -162,12 +184,20 @@ function showMoments(items) {
   rail.setAttribute('role', 'status');
   const lead = ['leader', 'tie'].includes(items[0].kind);
   const target = lead && !$('#podium').hidden ? $('#podium') : rail;
-  play(rail.firstElementChild, [
-    { opacity:0, transform:'translateX(-22px)' }, { opacity:1, transform:'none' }
-  ], 'sweep');
-  if (lead) play(target, [
-    { transform:'scale(.97)' }, { transform:'scale(1.012)', offset:.65 }, { transform:'none' }
-  ], 'sweep');
+  play(
+    rail.firstElementChild,
+    [
+      { opacity: 0, transform: 'translateX(-22px)' },
+      { opacity: 1, transform: 'none' },
+    ],
+    'sweep'
+  );
+  if (lead)
+    play(
+      target,
+      [{ transform: 'scale(.97)' }, { transform: 'scale(1.012)', offset: 0.65 }, { transform: 'none' }],
+      'sweep'
+    );
   sparks(target, 24, 50);
 }
 // El reconocimiento final admite varios ganadores si empatan.
@@ -219,9 +249,12 @@ function ceremony() {
 }
 function showStage() {
   if (current.status === 'closed' && !errorsLoading) {
-    const records = groupRecords(standings).map(r => ({ ...r, id: r.player.id }));
-    const pentas = standings.flatMap(p => p.gamesList.filter(g => g.pentas > 0)
-      .map(g => ({ kind: 'penta', id: p.id, value: g.pentas, stamp: day(g) })));
+    const records = groupRecords(standings).map((r) => ({ ...r, id: r.player.id }));
+    const pentas = standings.flatMap((p) =>
+      p.gamesList
+        .filter((g) => g.pentas > 0)
+        .map((g) => ({ kind: 'penta', id: p.id, value: g.pentas, stamp: day(g) }))
+    );
     if (records.length || pentas.length) showMoments([...records, ...pentas]);
   } else if (news.length) showMoments(news);
   ceremony();
@@ -272,91 +305,6 @@ function summaryStats() {
           : null,
     ],
   ]);
-}
-let leftId, rightId;
-// Mantener el criterio al sustituir uno de los dos jugadores.
-let comparisonGroup = 'Resumen', comparisonUnit = 'game';
-// El selector reutiliza los mismos indicadores que las fichas.
-function versus() {
-  if (standings.length < 2) return content.append(el('p', 'Se necesitan dos participantes.'));
-  let a = standings.find((p) => p.id === leftId) ?? standings[0];
-  let b = standings.find((p) => p.id === rightId && p !== a) ?? standings.find((p) => p !== a);
-  const choose = (p, other, isLeft) =>
-    selector(
-      isLeft ? 'Primer jugador' : 'Segundo jugador',
-      standings.filter((q) => q !== other).map((q) => [q.id, q.name]),
-      p.id,
-      (id) => {
-        leftId = isLeft ? id : a.id;
-        rightId = isLeft ? b.id : id;
-        render();
-      }
-    );
-  const matrix = box(
-    'versus',
-    box('duelHead', choose(a, b, true), el('b', 'VS'), choose(b, a, false)),
-    box('duelHead', identity(a), '', identity(b))
-  );
-  const players = [a, b];
-  const result = box('comparisonResult');
-  const units = selector('Unidad de comparación',
-    [['game', 'Por partida'], ['minute', 'Por minuto'], ['total', 'Totales']],
-    comparisonUnit, value => { comparisonUnit = value; paint(); });
-  const categories = selector('Categoría de comparación',
-    Object.keys(groups).map(name => [name, name]), comparisonGroup,
-    value => { comparisonGroup = value; paint(); });
-  matrix.append(shareTools(players, globalPage ? null : current, () => ({
-    a: a.id, b: b.id, grupo: comparisonGroup, unidad: comparisonUnit
-  })));
-  matrix.append(box('comparisonControls', categories, units), result);
-
-  function row(title, values, showBars = true) {
-    const line = box('duelRow', box('duelHead',
-      el('b', format(values[0])), el('span', title), el('b', format(values[1]))));
-    // No equiparar valores ausentes con cero ni dibujar barras negativas para los LP.
-    if (showBars && values.every(Number.isFinite)) {
-      const max = Math.max(...values) || 1;
-      line.append(box('bars', ...values.map(value => {
-        const bar = el('i');
-        bar.style.width = value / max * 100 + '%';
-        return box('track', bar);
-      })));
-    }
-    result.append(line);
-  }
-
-  function paint() {
-    result.replaceChildren();
-    units.hidden = comparisonGroup === 'Resumen';
-    if (units.hidden) {
-      if (useDiff) row('Puntuación', players.map(p => signed(p.diff)), false);
-      for (const [key, label] of [
-        ['games', 'Partidas'], ['w', 'Victorias'], ['l', 'Derrotas'],
-        ['wr', 'Winrate (%)'], ['kda', 'KDA'], ['dpm', 'Daño/min'],
-        ['csm', 'CS/min'], ['avgVision', 'Visión/partida'],
-        ['kills', 'Asesinatos'], ['deaths', 'Muertes'], ['assists', 'Asistencias']
-      ]) row(label, players.map(p => p[key]));
-      row('Oro/min', players.map(p => metric(p, 'gold', 'Economía', 'minute')));
-      row('Campeones distintos', players.map(p => p.games ? p.picks.length : null));
-      row('Uso del principal (%)', players.map(p => p.games && p.picks.length
-        ? 100 * p.picks[0].games / p.games : null));
-      // El motor descarta las secuencias cuya cronología no es fiable.
-      row('Partidas < 20 min (%)', players.map(p => p.games && p.games === p.gamesList.length
-        ? 100 * p.gamesList.filter(g => g.seconds < 1200).length / p.games : null));
-      row('Racha de victorias', players.map(p => {
-        if (!p.hasStreakData || p.games !== p.gamesList.length) return null;
-        return p.records.length ? p.records[0].best + ' · ' + p.records.map(r => short(r.edition)).join(' / ') : 0;
-      }), false);
-      row('Más jugado', players.map(p => p.pool[0] ?? null), false);
-      return;
-    }
-    for (const [label, key] of Object.entries(groups[comparisonGroup])) {
-      row(label, players.map(p => metric(p, key, comparisonGroup, comparisonUnit)));
-    }
-    result.append(el('p', 'Las barras muestran cantidades. N/D indica cobertura insuficiente.', 'hint'));
-  }
-  paint();
-  content.append(matrix);
 }
 // Los filtros de partidas se aplican antes de paginar.
 function historyList() {
@@ -427,7 +375,7 @@ async function weeklyView() {
   content.append(target);
   try {
     // El resto de pestañas no descarga el gráfico ni solicita Rankings.
-    const { mountWeekly } = await import('./weekly.js?v=3.6.1');
+    const { mountWeekly } = await import('./weekly.js?v=3.8.0');
     if (target.isConnected) mountWeekly(target, current);
   } catch {
     if (target.isConnected)
@@ -436,17 +384,19 @@ async function weeklyView() {
 }
 const defaultRoute = Object.keys(routes)[0];
 const activeRoute = () => {
-  const key = location.hash.slice(1).split('?')[0];
+  const { route: key } = readHash(location.hash);
   return Object.hasOwn(routes, key) ? key : defaultRoute;
 };
 // Consumir la selección una vez. Una actualización de Sheets no debe reabrir la ficha.
 function readShare() {
   if (activeRoute() === 'trayectoria') return;
   if (globalPage && !lastSignature) return; // Esperar al agregado o al respaldo definitivo.
-  const params = new URLSearchParams(location.hash.split('?')[1]);
+  const { params } = readHash(location.hash);
   if (!params.size || !standings.length) return;
-  const find = key => standings.find(p => p.id === params.get(key));
-  const a = find('a'), b = find('b'), player = find('ficha');
+  const find = (key) => standings.find((p) => p.id === params.get(key));
+  const a = find('a'),
+    b = find('b'),
+    player = find('ficha');
   const route = activeRoute();
   history.replaceState(history.state, '', '#' + route);
   if (route === 'perfiles' && params.has('jugador')) {
@@ -454,13 +404,11 @@ function readShare() {
     if (target) selectProfile(target.id, params.get('seccion'));
     else $('#notice').textContent = 'El jugador solicitado no está disponible en esta edición.';
   } else if (route === 'comparar' && a && b && a !== b) {
-    leftId = a.id;
-    rightId = b.id;
-    const group = params.get('grupo'), unit = params.get('unidad');
-    comparisonGroup = Object.hasOwn(groups, group) ? group : 'Resumen';
-    comparisonUnit = ['game', 'minute', 'total'].includes(unit) ? unit : 'game';
+    comparison.select(a.id, b.id, params);
   } else if (player) {
-    queueMicrotask(() => { if (activeRoute() === route) profile(player); });
+    queueMicrotask(() => {
+      if (activeRoute() === route) profile(player);
+    });
   } else {
     $('#notice').textContent = 'Selección no disponible en esta edición.';
   }
@@ -471,16 +419,21 @@ function go(route) {
 }
 // Al cambiar de torneo se conserva la pestaña solo si existe en destino.
 function editionURL(e) {
-  const u = new URL('index.html', location.href);
-  u.searchParams.set('sc', e.id);
-  if (!globalPage && Object.hasOwn(sections(false, e), activeRoute())) u.hash = activeRoute();
-  return u.href;
+  const route = activeRoute();
+  const available = !globalPage && Object.hasOwn(sections(false, e), route);
+  return viewURL(e.id, available ? route : '').href;
 }
-let lastRoute, prizeScope = '';
+let lastRoute,
+  prizeScope = '';
 // El hash selecciona un panel y determina si se necesita la tabla principal.
 function render() {
   // Un veterano o debutante puede faltar en el archivo provisional.
-  if (globalPage && !lastSignature && activeRoute() === 'perfiles' && location.hash.includes('jugador=')) {
+  if (
+    globalPage &&
+    !lastSignature &&
+    activeRoute() === 'perfiles' &&
+    location.hash.includes('jugador=')
+  ) {
     content.replaceChildren(el('p', 'Cargando perfil…', 'hint'));
     return;
   }
@@ -497,7 +450,8 @@ function render() {
   const restorePrizeFocus = document.activeElement?.classList.contains('prizeHalf');
   content.replaceChildren();
   for (const a of document.querySelectorAll('nav a')) {
-    if (a.hash === '#' + (route === 'curiosidades' ? 'trofeos' : route)) a.setAttribute('aria-current', 'page');
+    if (a.hash === '#' + (route === 'curiosidades' ? 'trofeos' : route))
+      a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   const main = route === 'clasificacion';
@@ -509,16 +463,31 @@ function render() {
   if (globalPage && route === 'trayectoria') {
     const host = box('career');
     content.append(host);
-    return import('./career.js?v=3.7.2').then(({ career }) => {
-      if (host.isConnected) career(host, sets, aggregate);
-    }).catch(() => { host.textContent = 'No se pudo cargar la trayectoria.'; });
+    return import('./career.js?v=3.8.0')
+      .then(({ career }) => {
+        if (host.isConnected) career(host, sets, aggregate);
+      })
+      .catch(() => {
+        host.textContent = 'No se pudo cargar la trayectoria.';
+      });
   }
   if (route === 'ediciones') return historyCompare(context);
   if (globalPage && route === 'fama') return hallOfFame(context);
   if (route === 'fama') return editionHall(context);
   if (route === 'trofeos' || route === 'curiosidades') {
-    trophies({ ...context, route, go, changeScope: id => { prizeScope = id; } }, prizeScope);
-    if (restorePrizeFocus) content.querySelector('.prizeHalf[aria-pressed=true]').focus({ preventScroll: true });
+    trophies(
+      {
+        ...context,
+        route,
+        go,
+        changeScope: (id) => {
+          prizeScope = id;
+        },
+      },
+      prizeScope
+    );
+    if (restorePrizeFocus)
+      content.querySelector('.prizeHalf[aria-pressed=true]').focus({ preventScroll: true });
     return;
   }
   if (!standings.length) {
@@ -597,12 +566,24 @@ function render() {
     drawTable();
     return;
   }
-  if (route === 'comparar') versus();
+  if (route === 'comparar')
+    comparison.show({
+      standings,
+      content,
+      edition: globalPage ? null : current,
+      useDiff,
+      identity,
+      render,
+    });
   if (route === 'partidas') historyList();
   if (route === 'mapa') combatMap({ content, current, sets, standings, games });
   if (route === 'campeones')
-    content.append(championPanel(globalPage ? null : current,
-      champsView(aggregate ? historyPicks(aggregate) : byChampion(games))));
+    content.append(
+      championPanel(
+        globalPage ? null : current,
+        champsView(aggregate ? historyPicks(aggregate) : byChampion(games))
+      )
+    );
 }
 // Los enlaces nativos mantienen operativos el historial y el botón Atrás.
 function navigate() {
@@ -645,22 +626,15 @@ function navigate() {
   });
   for (const [key, title] of Object.entries(routes)) {
     if (key === 'curiosidades') continue;
-    const a = el('a', key === 'trofeos' ? 'Trofeos y curiosidades' : title);
+    const a = el('a', title);
     a.href = '#' + key;
     $('nav').append(a);
   }
   window.addEventListener('hashchange', () => {
     dialog.close();
     if (!globalPage) [...menu.children].forEach((a, i) => (a.href = editionURL(editions.at(-1 - i))));
-    if (globalPage) {
-      if (sets.length) {
-        render();
-        return;
-      }
-      refreshBoard();
-      return;
-    }
-    render();
+    if (globalPage && !sets.length) refreshBoard();
+    else render();
   });
   if (globalPage) return;
   const number = current.id.slice(1);
@@ -830,8 +804,11 @@ async function refreshBoard() {
     if (lastSnapshot) {
       const updates = bulletin(lastSnapshot, standings);
       if (updates.length) {
-        const stamp = new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'});
-        news = [...updates.map(e => ({kind:e.kind, id:e.player.id, value:e.value, stamp})), ...news].slice(0, 20);
+        const stamp = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        news = [
+          ...updates.map((e) => ({ kind: e.kind, id: e.player.id, value: e.value, stamp })),
+          ...news,
+        ].slice(0, 20);
         freshNews = true;
       }
     }
@@ -847,11 +824,12 @@ async function refreshBoard() {
           ])
         )
       : new Map();
-  if (globalPage && dialog.open) {
-    dialog.addEventListener('close', () => render(), { once: true });
+  if (dialog.open) {
+    // Al cerrar basta una actualización, aunque hayan llegado varias lecturas.
+    dialog.addEventListener('close', render, { once: true });
+    if (track) previousPlaces = positions();
     return;
   }
-  if (dialog.open) dialog.close();
   render();
   if (track) {
     const now = positions();
