@@ -47,3 +47,24 @@ test('Un rango de salida y un historial incompleto no certifican un hito', () =>
   const b = { id: 'a', rank: { level: 3, at: 2 }, gamesList: [...a.gamesList, { id: 'two', kills: 8 }] };
   assert.deepEqual(highlights([a], [b]), []);
 });
+
+import { bulletin } from '../js/highlights.js';
+const snapshot = (id, place, kills, at) => ({
+  id, place, diff: 40, rank: { level: 2, at },
+  gamesList: kills.map((n, i) => ({ id: id + i, kills: n })),
+});
+test('Un nuevo líder y un récord colectivo producen dos hitos sin repetir el personal', () => {
+  const first = [snapshot('a','01',[5],1), snapshot('b','02',[2],1)];
+  const next = [snapshot('b','01',[2,8],2), snapshot('a','02',[5],2)];
+  assert.deepEqual(bulletin(first, next).map(e => e.kind), ['leader','group']);
+  assert.deepEqual(bulletin(next, next), []);
+  assert.deepEqual(bulletin(next, first), []);
+  assert.deepEqual(bulletin([], next), []);
+});
+test('Un empate anuncia a todos los líderes y el récord personal se conserva', () => {
+  const first = [snapshot('a','01',[12],1), snapshot('b','02',[2],1)];
+  const next = [snapshot('a','01',[12],2), snapshot('b','01',[2,8],2)];
+  assert.deepEqual(bulletin(first, next).map(e => e.kind), ['tie','tie','record']);
+  next[1].place = '—';
+  assert.deepEqual(bulletin(first, next).map(e => e.kind), ['record']);
+});

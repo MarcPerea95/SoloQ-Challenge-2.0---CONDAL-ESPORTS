@@ -52,3 +52,42 @@ export function highlights(previous, current) {
   }
   return events;
 }
+
+// El máximo de grupo exige cobertura completa. Los empates conservan a todos los autores.
+export function groupRecords(players) {
+  const games = players.flatMap(p => p.gamesList);
+  if (!games.length || games.some(g => !Number.isFinite(g.kills))) return [];
+  const best = games.reduce((n, g) => Math.max(n, g.kills), 0);
+  return best ? players.filter(p => p.gamesList.some(g => g.kills === best))
+    .map(player => ({ kind: 'group', player, value: best })) : [];
+}
+
+export function completeReading(previous, current) {
+  // Si faltan partidas ya leídas, esperar a que vuelva la hoja completa.
+  if (!previous.length || previous.length !== current.length) return false;
+  for (const p of previous) {
+    const next = current.find(q => q.id === p.id);
+    if (!next) return false;
+    const ids = new Set(next.gamesList.map(g => g.id));
+    if (p.gamesList.some(g => !ids.has(g.id))) return false;
+  }
+  return true;
+}
+
+export function bulletin(previous, current) {
+  if (!completeReading(previous, current)) return [];
+  const personal = highlights(previous, current);
+  const old = groupRecords(previous);
+  const records = groupRecords(current).filter(r => old.length && r.value > old[0].value);
+  const before = championsOf(previous, true), after = championsOf(current, true);
+  const leader = [];
+  if (before.length && after.length && after.every(p => p.rank && !p.rank.starting) &&
+      current.some(p => p.rank?.at > previous.find(q => q.id === p.id).rank?.at)) {
+    const changed = before.length !== after.length || after.some(p => !before.some(q => q.id === p.id));
+    if (changed) for (const player of after)
+      leader.push({kind: after.length > 1 ? 'tie' : 'leader', player, value: player.diff});
+  }
+  // Una misma partida que supera ambos máximos se anuncia una sola vez.
+  return [...leader, ...records, ...personal.filter(e =>
+    e.kind !== 'record' || !records.some(r => r.player.id === e.player.id))];
+}

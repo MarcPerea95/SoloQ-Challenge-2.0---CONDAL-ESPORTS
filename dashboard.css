@@ -53,13 +53,7 @@ header a:hover {
   text-transform: uppercase;
   letter-spacing: 0.6px;
 }
-/* El subrayado de las pestañas no debe activar una barra vertical. */
-.tools nav {
-  gap: clamp(12px, 2vw, 33px);
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
+.tools nav { min-width:0; flex-wrap:wrap; overflow:visible; }
 nav a,
 .tab {
   font:
@@ -3953,4 +3947,38 @@ dialog .profileFoot { position:sticky; bottom:0; background:var(--panel); z-inde
 .quickInfo .profileEdition select { flex:1; }
 @media (max-width:680px) {
   .profileTools .profileEdition { flex:1 0 100%; order:2; }
+}
+
+/* La navegación crece en altura. Las tablas de datos mantienen su propio desplazamiento. */
+.tools nav {
+  flex:1 1 auto;
+  flex-wrap:wrap;
+  overflow:visible;
+  gap:0 clamp(12px,1.35vw,24px);
+  white-space:normal;
+}
+.tools nav a { display:flex; align-items:center; min-height:44px; padding:10px 0; line-height:1.15; }
+.tools nav a::after { bottom:0; }
+.tools #compact { flex-shrink:0; }
+.prizeSwitch { display:flex; gap:20px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+.prizeSwitch button { min-height:44px; }
+.broadcastFeed { margin:16px 0; }
+.broadcastFeed summary { cursor:pointer; padding:12px 0; color:var(--season); font-weight:700; }
+.broadcastFeed .momentRail { display:grid; gap:8px; margin:0; }
+.broadcastFeed .moment { width:auto; padding:10px; }
+.broadcastFeed .moment small { margin:0; }
+.broadcastFeed .moment .hint { margin:0 0 0 auto; }
+.broadcastFeed .moment:is([data-kind=leader],[data-kind=tie],[data-kind=group]) {
+  border-color:var(--season);
+  background:linear-gradient(110deg,color-mix(in srgb,var(--season) 16%,transparent),transparent);
+}
+@media (max-width:760px) {
+  .tools { flex-wrap:wrap; }
+  .tools nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 6px; flex-basis:100%; }
+  .tools nav a { font-size:15px; letter-spacing:0; text-align:center; justify-content:center; padding:8px 0; overflow-wrap:anywhere; }
+  .tools #compact { min-height:40px; font-size:13px; }
+  .shareTools .action { white-space:normal; }
+}
+@media (max-width:345px) {
+  .tools nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }

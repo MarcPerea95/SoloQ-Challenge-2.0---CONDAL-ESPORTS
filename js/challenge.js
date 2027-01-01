@@ -1,5 +1,5 @@
 import { brand, editionHall, curiosities } from './stories.js';
-import { shareTools } from './share.js';
+import { shareTools } from './share.js?v=3.7.0';
 import { championPanel } from './matchups.js?v=3.4.1';
 import { groups, metric } from './metrics.js';
 // Controlador de ambas páginas. El atributo data-global activa el histórico.
@@ -23,13 +23,13 @@ import { motionEnabled, play, sparks, unfold, installMotion, present } from './m
 import { champions } from './catalog.js';
 import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js?v=3.6.0';
 import { historyPicks, totals, phase, applyHistory, readHistory } from './history.js';
-import { championsOf, highlights } from './highlights.js';
+import { championsOf, bulletin, groupRecords, completeReading } from './highlights.js?v=3.7.0';
 import { usesDifferential } from './score.js';
 import { stats } from './core.js';
 import { draw, statFilters } from './board.js';
-import { createProfile } from './profile.js?v=3.5.1';
+import { createProfile } from './profile.js?v=3.7.0';
 import { combatMap } from './map.js';
-import { trophies, hallOfFame, historyCompare } from './hall.js';
+import { trophies, hallOfFame, historyCompare } from './hall.js?v=3.7.0';
 import { players, historyURL, refreshMs, backupIcon, editions, current as home } from './config.js';
 import { countdown } from './timer.js';
 let aggregate = null,
@@ -131,38 +131,44 @@ function podium(people) {
     podium.append(hero);
   }
 }
-let lastSnapshot = null,
-  news = [];
-// Cada hito procede de una diferencia entre dos lecturas válidas.
+let lastSnapshot = null, news = [], freshNews = false;
+const titles = {
+  league: 'Ascenso de liga', penta: 'Pentakill', record: 'Récord personal',
+  group: 'Récord de la edición', leader: 'Nuevo líder', tie: 'Liderato compartido'
+};
+
+// Guardar referencias por ID permite abrir la ficha más reciente, incluso en un hito anterior.
 function showMoments(items) {
   const rail = box('momentRail');
-  rail.setAttribute('role', 'status');
-  const titles = { league: 'Ascenso de liga', penta: 'Pentakill', record: 'Récord personal' };
-  for (const { kind, player, value } of items) {
-    const text =
-      kind === 'league'
-        ? leagueNames[value]
-        : kind === 'record'
-          ? value + ' asesinatos en una partida'
-          : '× ' + value;
-    const item = box('moment', el('small', titles[kind]), identity(player), el('b', text));
+  const archive = current.status === 'closed';
+  const details = el('details', '', 'broadcastFeed');
+  details.open = !archive;
+  details.append(el('summary', archive ? 'Momentos de la edición' : 'Últimos hitos · Esta sesión'));
+  for (const { kind, id, value, stamp } of items) {
+    const p = standings.find(q => q.id === id);
+    if (!p) continue;
+    const label = kind === 'league' ? leagueNames[value] : kind === 'penta' ? '× ' + value :
+      ['leader', 'tie'].includes(kind) ? signed(value) + ' pts' : value + ' asesinatos en una partida';
+    const item = box('moment', el('small', titles[kind]), identity(p), el('b', label));
+    if (stamp) item.append(el('span', stamp, 'hint'));
     item.dataset.kind = kind;
     rail.append(item);
   }
-  if (items.length) {
-    const hide = action(
-      'Cerrar ×',
-      () => {
-        rail.remove();
-        news = [];
-      },
-      'action'
-    );
-    rail.append(hide);
-    content.querySelector('.momentRail')?.remove();
-    content.prepend(rail);
-    sparks(rail, 18, 55);
-  }
+  if (!archive) rail.append(action('Borrar hitos', () => { details.remove(); news = []; }));
+  details.append(rail);
+  content.prepend(details);
+  if (!freshNews || archive) return;
+  freshNews = false;
+  rail.setAttribute('role', 'status');
+  const lead = ['leader', 'tie'].includes(items[0].kind);
+  const target = lead && !$('#podium').hidden ? $('#podium') : rail;
+  play(rail.firstElementChild, [
+    { opacity:0, transform:'translateX(-22px)' }, { opacity:1, transform:'none' }
+  ], 'sweep');
+  if (lead) play(target, [
+    { transform:'scale(.97)' }, { transform:'scale(1.012)', offset:.65 }, { transform:'none' }
+  ], 'sweep');
+  sparks(target, 24, 50);
 }
 // El reconocimiento final admite varios ganadores si empatan.
 function ceremony() {
@@ -212,7 +218,12 @@ function ceremony() {
   sparks(panel, 19, 48);
 }
 function showStage() {
-  if (news.length) showMoments(news);
+  if (current.status === 'closed' && !errorsLoading) {
+    const records = groupRecords(standings).map(r => ({ ...r, id: r.player.id }));
+    const pentas = standings.flatMap(p => p.gamesList.filter(g => g.pentas > 0)
+      .map(g => ({ kind: 'penta', id: p.id, value: g.pentas, stamp: day(g) })));
+    if (records.length || pentas.length) showMoments([...records, ...pentas]);
+  } else if (news.length) showMoments(news);
   ceremony();
 }
 function matches(rows) {
@@ -484,7 +495,7 @@ function render() {
   if (route === 'semanal' && content.querySelector('.weeklyTarget')) return;
   content.replaceChildren();
   for (const a of document.querySelectorAll('nav a')) {
-    if (a.hash === '#' + route) a.setAttribute('aria-current', 'page');
+    if (a.hash === '#' + (route === 'curiosidades' ? 'trofeos' : route)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   const main = route === 'clasificacion';
@@ -496,8 +507,19 @@ function render() {
   if (route === 'ediciones') return historyCompare(context);
   if (globalPage && route === 'fama') return hallOfFame(context);
   if (route === 'fama') return editionHall(context);
-  if (route === 'curiosidades') return curiosities(context);
-  if (route === 'trofeos') return trophies(context);
+  if (route === 'trofeos' || route === 'curiosidades') {
+    // Conservamos los dos enlaces antiguos dentro de una única pestaña del menú.
+    const switcher = box('prizeSwitch');
+    for (const [key, title] of [['trofeos','Trofeos'], ['curiosidades','Curiosidades']]) {
+      const button = action(title, () => go(key), 'tab');
+      button.setAttribute('aria-pressed', String(route === key));
+      switcher.append(button);
+    }
+    const panel = box('prizePanel');
+    content.append(switcher, panel);
+    const renderPrizes = route === 'trofeos' ? trophies : curiosities;
+    return renderPrizes({ ...context, content: panel });
+  }
   if (!standings.length) {
     content.append(el('p', 'No hay participantes disponibles.', 'empty'));
     return;
@@ -621,7 +643,8 @@ function navigate() {
     }
   });
   for (const [key, title] of Object.entries(routes)) {
-    const a = el('a', title);
+    if (key === 'curiosidades') continue;
+    const a = el('a', key === 'trofeos' ? 'Trofeos y curiosidades' : title);
     a.href = '#' + key;
     $('nav').append(a);
   }
@@ -804,10 +827,14 @@ async function refreshBoard() {
   const track = useDiff && current.status !== 'closed' && !errors.length;
   if (track && !sets[0].issues.length) {
     if (lastSnapshot) {
-      const updates = highlights(lastSnapshot, standings);
-      if (updates.length) news = updates;
+      const updates = bulletin(lastSnapshot, standings);
+      if (updates.length) {
+        const stamp = new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'});
+        news = [...updates.map(e => ({kind:e.kind, id:e.player.id, value:e.value, stamp})), ...news].slice(0, 20);
+        freshNews = true;
+      }
     }
-    lastSnapshot = standings;
+    if (!lastSnapshot || completeReading(lastSnapshot, standings)) lastSnapshot = standings;
   }
   const onBoard = activeRoute() === 'clasificacion';
   const oldY =

@@ -202,7 +202,7 @@ export function trophies(context, selected = '') {
     titles = box(
       'hallTitle',
       el('small', scope),
-      el('h2', globalPage ? 'Trofeos y logros' : 'Salón de la Fama'),
+      el('h2', 'Trofeos y logros'),
       el('div', assigned + ' de ' + prizes.length + ' trofeos adjudicados')
     );
   banner.append(hallCup());

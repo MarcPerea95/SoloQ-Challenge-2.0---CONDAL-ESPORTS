@@ -34,6 +34,27 @@ export function shareTools(people, edition, options) {
       status.textContent = 'Copia el texto seleccionado';
     }
   }
-  panel.append(action('Copiar enlace', () => copy(false)), action('Copiar para Discord', () => copy(true)), status, manual);
+  const download = action(people.length === 2 ? 'Descargar VS · PNG' : 'Descargar ficha · PNG', async () => {
+    download.disabled = true;
+    status.textContent = 'Preparando imagen…';
+    try {
+      const { makeCard } = await import('./broadcast.js?v=3.7.0');
+      const blob = await makeCard(people, edition);
+      if (!panel.isConnected) return;
+      const link = el('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = ['condal', edition?.id ?? 'global', ...people.map(p => p.id)].join('-') + '.png';
+      panel.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      status.textContent = 'PNG preparado · 1200 × 630';
+    } catch {
+      status.textContent = 'No se pudo crear el PNG. Puedes copiar el resumen para Discord.';
+    } finally {
+      download.disabled = false;
+    }
+  });
+  panel.append(download, action('Copiar enlace', () => copy(false)), action('Copiar para Discord', () => copy(true)), status, manual);
   return panel;
 }

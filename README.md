@@ -1,9 +1,31 @@
-# Condal Esports · SoloQ Challenge 3.6.1
+# Condal Esports · SoloQ Challenge 3.7.0
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
-- [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+- [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y curiosidades](archive.html#trofeos)
+
+## Actualización 3.7.0 · Tarjetas para Discord y momentos destacados
+
+Extrae el paquete incremental en la raíz de la versión 3.6.1 y conserva las carpetas js y tests. Publica los archivos juntos. No hay servicios de pago, dependencias de ejecución ni columnas nuevas en Sheets.
+
+### Navegación
+
+Trofeos y curiosidades reúne los 16 trofeos y las seis curiosidades en una sola entrada del menú. Sus dos controles internos mantienen los enlaces #trofeos y #curiosidades. El Salón de la Fama permanece independiente. Las pestañas se distribuyen en las líneas necesarias, incluso con el botón de ocultar el podio. Las tablas de datos mantienen su propio desplazamiento.
+
+### Tarjetas PNG
+
+- Abre la ficha rápida o el perfil completo y pulsa Descargar ficha. Desde Comparar selecciona dos jugadores y pulsa Descargar VS.
+- La tarjeta resume los datos generales del ámbito actual. El VS no cambia de formato al filtrar las categorías. Las imágenes se generan localmente a 1200 × 630 y se pueden adjuntar en Discord. No se envían automáticamente.
+- Si falta un retrato se intenta Data Dragon. Si el navegador bloquea la imagen externa, el texto sigue disponible sobre el fondo de la tarjeta. El módulo js/broadcast.js se descarga solo al pedir el PNG.
+
+### Últimos hitos
+
+En la clasificación activa se comparan las lecturas válidas de la sesión. La primera sirve de referencia. Se conservan hasta 20 avisos en memoria, con la hora de detección. Recargar, cambiar de edición o borrar los hitos vacía la lista. El refresco ordinario funciona cada cinco minutos en Clasificación o Estadísticas con la página visible y sin ficha abierta.
+
+Se detectan ascensos de liga, pentakills, récord personal y de edición de asesinatos en una partida y cambios de líder, incluidos empates. Si una partida bate ambos máximos se destaca el colectivo. Los avisos competitivos requieren capturas confirmadas y los rangos iniciales configurados en js/config.js. En las ediciones cerradas Momentos de la edición muestra los máximos y las pentakills disponibles, sin reconstruir cambios de líder.
+
+Para validar ejecuta node --test. Prueba los PNG en el Challenge 2, el selector de Trofeos y curiosidades en móvil y el modo de movimiento reducido del sistema. La demo de progresión semanal sigue aislada del feed.
 
 ## Actualización 3.6.1 · Progresión semanal y colores de edición
 
@@ -175,6 +197,8 @@ Se mantienen los enlaces `?sc=cN`, los hashes de pestaña, las cabeceras de CSV 
     seasons.js            Clasificación, campeones, premios, eventos y pestañas
     history.js            Validación y cálculo de acumulados del histórico
     highlights.js         Series, ganadores y cambios entre lecturas
+    share.js              Compartir enlaces, texto y descargas
+    broadcast.js          Composición local de tarjetas PNG
     timer.js              Cuenta atrás y revisión de cierre
     format.js             Fechas, números, signos, etiquetas y nombres
     metrics.js            Categorías y denominadores de las estadísticas

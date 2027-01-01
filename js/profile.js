@@ -1,6 +1,6 @@
 import { editions } from './config.js';
 import { phase } from './history.js';
-import { shareTools } from './share.js';
+import { shareTools } from './share.js?v=3.7.0';
 import { championPanel, quickRivals } from './matchups.js?v=3.4.1';
 // Ficha de jugador. Recibe funciones para consultar la clasificación actual sin duplicarla.
 import { picks, el, box, action, selector, cards, champ, rankCell, diffBadge, art } from './ui.js';
@@ -492,7 +492,7 @@ export function createProfile({
     }
     body.append(metrics, tabs, details);
     const page = el('article', '', 'fullProfile');
-    page.append(cover, body);
+    page.append(cover, body, shareTools([p], globalPage ? null : current, () => ({ ficha: p.id })));
     host.replaceChildren(tools, page);
     show(Object.hasOwn(views, selected) ? selected : 'Resumen');
     if (focusOnOpen) {
