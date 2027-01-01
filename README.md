@@ -1,9 +1,37 @@
-# Condal Esports · SoloQ Challenge 3.6.0
+# Condal Esports · SoloQ Challenge 3.6.1
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+
+## Actualización 3.6.1 · Progresión semanal y colores de edición
+
+Extrae el paquete sobre 3.6.0 en la raíz y conserva js y tests. En [Progresión semanal](index.html?sc=c3#semanal), pulsa **Probar demo**. La simulación se limita a este componente y se descarga al activarla. Al salir, recargar o cambiar de pestaña del torneo se descarta la muestra. No escribe en Sheets, el Histórico ni la clasificación. Incluye puntuaciones negativas, empates, cambios de líder y una semana sin actividad.
+
+La puntuación representa el diferencial acumulado en cada corte. La posición general ordena ese diferencial de mayor a menor, sin desempatar. En otras estadísticas, Posición clasifica solo esa métrica. Rango y LP usa LP equivalentes en el eje y muestra el rango original en la tabla. El winrate y el KDA son semanales, calculados desde los totales. Con cero muertes el divisor del KDA es uno.
+
+### Guía de Rankings para Google Sheets
+
+1. Conserva el CSV actual, el gid 1081980457, los nombres de jugador y los bloques existentes. Duplica tres veces el bloque de jugadores Games en zonas libres, sin solapar las demás tablas.
+2. En cada copia conserva las seis primeras cabeceras y cambia la séptima por Wins, Rank o Score. La última columna de totales se ignora en el cuerpo. Respeta las mayúsculas y usa el mismo calendario que Games.
+3. En Wins coloca las victorias de cada semana por separado. En Rank coloca el rango al cierre de cada semana o el último disponible durante la semana activa. Usa tier en inglés, división romana y LP enteros. Ejemplos válidos son GOLD III 45 y MASTER 120.
+4. En Score coloca el diferencial acumulado al mismo corte. Para SC3 es elo actual menos (elo inicial menos 400). No sumes los diferenciales semanales. Si se informa Score se respeta tal cual. Si falta, la web intenta calcularlo desde Rank e initialRanks de js/config.js. Las bases iniciales siguen pendientes en esta versión.
+5. Deja vacías las semanas futuras y cifras desconocidas. El cero es un dato válido. En una semana sin partidas, las tasas se omiten, pero el cierre competitivo puede mantenerse si está confirmado. Cada semana debe tener su propia captura, sin sobrescribir las anteriores con el rango actual.
+6. Los bloques Games, Kills, Assists y Deaths existentes permiten calcular KDA. No se necesitan tablas adicionales de posición, KDA ni winrate. Mantén activada la republicación automática.
+
+Ejemplo de estructura de los tres bloques, solo como referencia de formato:
+
+```csv
+#,Player,Week 1,Week 2,Week 3,Week 4,Wins
+1,Marc,3,5,,,
+#,Player,Week 1,Week 2,Week 3,Week 4,Rank
+1,Marc,SILVER IV 45,SILVER II 20,,,
+#,Player,Week 1,Week 2,Week 3,Week 4,Score
+1,Marc,-100,75,,,
+```
+
+Para comprobar estilos usa tema oscuro y claro y pasa el ratón sobre una pestaña inactiva. El acento se define en stories.css. Rangos, medallas, series y estados de victoria y derrota conservan su propio significado. Ejecuta `node --test` para comprobar los cálculos.
 
 ## Actualización 3.6.0 · Identidad, podios y curiosidades
 
@@ -120,7 +148,7 @@ En macOS o Linux usa `python3 -m http.server 8000 --bind 127.0.0.1`. Abre [local
 | Área | Cambio y motivo |
 | --- | --- |
 | Arranque | Se retiran `style.css`, `js/app.js` y `js/landscape.js`. El controlador de las dos páginas es `js/challenge.js`. |
-| Datos ficticios | Se eliminan `js/demo.js`, `js/fixtures.js`, el parámetro de activación, los botones, los generadores y sus estilos. La web solo usa los archivos oficiales y las fuentes configuradas. |
+| Datos ficticios | Se eliminan `js/demo.js`, `js/fixtures.js`, el parámetro de activación, los botones, los generadores y sus estilos. La versión 3.6.1 añade una simulación aislada en Progresión semanal. |
 | Pruebas | Se retiran `tests/demo.test.js` y `tests/views.test.js`. Las pruebas nuevas cubren el HTML actual, el registro, la navegación, las métricas y los emblemas. Los casos de prueba de Node están aislados del sitio. |
 | Movimiento | Se retiran el selector y la preferencia de intensidad guardada. El tema claro y oscuro sigue funcionando. Los efectos intensos respetan el movimiento reducido del sistema, incluso si cambia con la página abierta. |
 | CSS | Se eliminan reglas redundantes y selectores antiguos como `#stats`, `nav strong`, `.detailBlock` y `.overview`. Los diez emblemas WebP antes incrustados en CSS pasan a `assets/ranks/`. |
@@ -159,6 +187,7 @@ Se mantienen los enlaces `?sc=cN`, los hashes de pestaña, las cabeceras de CSV 
     map.js                Mapa, filtros, zoom y línea temporal
     motion.js             Entradas, contadores, parallax y movimiento reducido
     weekly-data.js        Lectura de Rankings y posiciones por semana
+    weekly-demo.js        Simulación semanal de carga opcional
     weekly.js             Componente semanal, selección y gráfico SVG
   assets/                 Retratos, mapa, tipografías y licencias existentes
     ranks/                Diez emblemas locales en orden de liga
@@ -190,7 +219,7 @@ El torneo admite partidas iniciadas desde el 7 de enero de 2027 a las 00:00 hast
 - La hoja global usa una fila por combinación de edición, jugador y campeón. Se suman contadores, se recalculan tasas con sus denominadores y se preservan los datos ausentes. Las rachas y las últimas partidas proceden de registros individuales. El mejor cierre y los podios requieren una edición cerrada.
 - El agregado ya incluye una edición desde que empieza. Las partidas individuales aportan el detalle y nunca se vuelven a sumar al agregado. En la comprobación previa a SC3, la hoja devuelve 868 participaciones. El detalle local conserva 556 de SC1 y 292 de SC2 tras excluir 15 y 5 remakes. La diferencia de 20 coincide con esas exclusiones. Para igualar los recuentos, revisa el filtro de duración de la hoja agregada.
 - El histórico intenta actualizarse cada minuto en curso y cada cinco minutos fuera del torneo. La vista individual activa consulta clasificación y estadísticas cada cinco minutos. La pestaña semanal consulta cada minuto mientras está abierta y visible. Las ediciones cerradas pueden usar copias locales. Las solicitudes evitan la caché del navegador, aunque Sheets puede tardar en republicar.
-- Progresión Semanal se activa mediante `weeklyGid` o `weeklyURL`. El esquema actual incluye cuatro columnas de semana por métrica. Los huecos interrumpen la línea del gráfico. Una semana sin partidas queda sin puesto.
+- Progresión Semanal se activa mediante `weeklyGid` o `weeklyURL`. El esquema actual incluye cuatro columnas de semana por métrica. Los huecos interrumpen la línea del gráfico. Una semana sin partidas queda sin puesto en las métricas de actividad.
 
 ## Cerrar una edición
 

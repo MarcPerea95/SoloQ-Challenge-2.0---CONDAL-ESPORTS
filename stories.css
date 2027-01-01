@@ -1,11 +1,13 @@
 /* Acentos de edición. Plata, bronce y los colores de rango siguen siendo independientes. */
-body[data-season] { --season:var(--gold); }
+/* El token histórico --gold también llega al gráfico y a los componentes anteriores. */
+body[data-season] { --season:#edc677; --gold:var(--season); --art-accent:var(--season); accent-color:var(--season); }
+body.light[data-season] { --season:#825800; --art-accent:#edc677; }
 body[data-season="c2"] { --season:#c59fff; }
 body[data-season="c3"] { --season:#64dcff; }
 body[data-season="global"] { --season:#ffb868; }
-body.light[data-season="c2"] { --season:#7132a4; }
-body.light[data-season="c3"] { --season:#006787; }
-body.light[data-season="global"] { --season:#914909; }
+body.light[data-season="c2"] { --art-accent:#c59fff; --season:#7132a4; }
+body.light[data-season="c3"] { --art-accent:#64dcff; --season:#006787; }
+body.light[data-season="global"] { --art-accent:#ffb868; --season:#914909; }
 .title h1 em, nav a[aria-current="page"], .storyHeading small { color:var(--season); }
 .title i, nav a[aria-current="page"]::after { background:var(--season); }
 .seasonMark {
@@ -76,3 +78,13 @@ h1 + .seasonMark { margin:10px 0 0; }
 .vacant strong { display:block; font:italic 800 48px/1 'Barlow Condensed',sans-serif; text-transform:uppercase; color:var(--metal); margin:10px 0; }
 .vacant small { color:#eee; }
 @media (max-width:740px) { .seasonPodium { grid-template-columns:1fr; } }
+
+/* Conservar el contraste de los textos sobre splasharts incluso en tema claro. */
+nav a:is(:hover,:focus-visible), .tab:is(:hover,:focus-visible),
+:is(#theme,#choose,#compact,summary,.action,.comparePlayer):is(:hover,:focus-visible) {
+  color:var(--season); border-color:var(--season);
+}
+nav a:hover::after,.tab:hover::after { transform:scaleX(1); }
+:is(select,input,.action,.comparePlayer):hover { border-color:var(--season); }
+:focus-visible { outline-color:var(--season); }
+::selection { background:var(--season); color:var(--bg); }

@@ -416,7 +416,7 @@ async function weeklyView() {
   content.append(target);
   try {
     // El resto de pestañas no descarga el gráfico ni solicita Rankings.
-    const { mountWeekly } = await import('./weekly.js');
+    const { mountWeekly } = await import('./weekly.js?v=3.6.1');
     if (target.isConnected) mountWeekly(target, current);
   } catch {
     if (target.isConnected)

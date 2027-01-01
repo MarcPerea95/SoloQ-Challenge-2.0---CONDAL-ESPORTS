@@ -1,7 +1,8 @@
 // La vista semanal aísla los estilos del gráfico y de su tabla con Shadow DOM.
 import { csv } from './io.js';
+import { rankLabel } from './ui.js';
 import { format } from './format.js';
-import { metrics, weeks, weeklySource, readWeekly, place } from './weekly-data.js';
+import { metrics, weeks, weeklySource, readWeekly, place } from './weekly-data.js?v=3.6.1';
 
 const palettes = [
   ['#ffd184', '#61e5e2', '#ff8e9e', '#90e987', '#78b4ff', '#ff9e59', '#be9bff', '#f98bda', '#eef6ff'],
@@ -11,10 +12,11 @@ const fmt = (n) => (n == null ? '—' : format(n));
 const key = 'condal-weekly';
 
 // El componente se desmonta al abandonar la pestaña.
-export function mountWeekly(target, edition) {
+export function mountWeekly(target, edition, demo = false) {
   const view = document.createElement(key);
   view.edition = edition;
-  target.append(view);
+  view.demo = demo;
+  target.replaceChildren(view);
 }
 class Weekly extends HTMLElement {
   constructor() {
@@ -26,10 +28,14 @@ class Weekly extends HTMLElement {
       $ = (id) => root.getElementById(id);
     const { names, rankingsURL } = weeklySource(this.edition);
     const start = Date.parse(this.edition.start);
+    const demo = this.demo;
+    const order = [6, 'general', 7, 8, 9, 0, 1, 2, 3, 4, 5];
     root.innerHTML = `
-      <link rel="stylesheet" href="${new URL('../weekly.css?v=3.2.0', import.meta.url)}">
+      <link rel="stylesheet" href="${new URL('../weekly.css?v=3.6.1', import.meta.url)}">
       <div class="row"><h2>Progresión <em>semanal</em></h2>
-      <label>Estadística <select id="metric">${metrics.map(([, label]) => '<option>' + label + '</option>').join('')}</select></label></div>
+      <label>Estadística <select id="metric">${order.map(id => '<option value="' + id + '">' + (id === 'general' ? 'Posición general' : metrics[id][1]) + '</option>').join('')}</select></label></div>
+      <div class="demoBar"><button id="demo" aria-pressed="${demo}">${demo ? 'Salir de la demo' : 'Probar demo'}</button>
+        <strong>${demo ? 'DEMO · Datos ficticios de cuatro semanas' : 'Datos de competición'}</strong></div>
       <p id="notice" role="status"></p>
       <div id="view" hidden>
         <div class="layout"><section><div class="row"><h3>Evolución</h3>
@@ -42,6 +48,7 @@ class Weekly extends HTMLElement {
         <p id="info"></p></section></div>
         <small id="caption"></small>
       </div>`;
+    $('demo').onclick = () => mountWeekly(this.parentElement, this.edition, !demo);
     let data,
       week = 0,
       rank = false,
@@ -51,7 +58,15 @@ class Weekly extends HTMLElement {
       previous = active.slice(),
       loading = false,
       controller;
-    const metric = () => $('metric').selectedIndex;
+    const general = () => $('metric').value === 'general';
+    const metric = () => general() ? 6 : Number($('metric').value);
+    const display = (i, w) => {
+      const n = value(i, w);
+      if (n == null) return '—';
+      if (metric() === 7) return rankLabel(data.ranks[i][w]);
+      if (metric() === 8) return fmt(n) + ' %';
+      return metric() === 6 && n > 0 ? '+' + fmt(n) : fmt(n);
+    };
     const value = (i, w) => data[metric()][i][w];
     const position = (i, w) =>
       place(
@@ -61,31 +76,32 @@ class Weekly extends HTMLElement {
     const point = (i, w) => (rank ? position(i, w) : value(i, w));
     const color = (i) =>
       palettes[this.hasAttribute('light') ? 1 : 0][i] ?? 'hsl(' + i * 137.5 + ' 65% 55%)';
-    const hasGames = (w) => data[1].some((row) => row[w] > 0);
+    const hasGames = (w) => [1, 6, 7].some(m => data[m].some(row => row[w] != null));
     // La escala se calcula con todos los jugadores para que no salte al seleccionar una línea.
     function paintChart() {
       if (!data || $('view').hidden) return;
       const W = $('graph').clientWidth;
       if (W < 1) return;
       const H = W < 450 ? 225 : 286,
-        x = (w) => 42 + (w * (W - 66)) / 3;
+        x = (w) => 53 + (w * (W - 77)) / 3;
       const values = data[metric()].flat().filter(Number.isFinite);
       if (!values.length) {
         $('graph').textContent = 'Sin datos para esta estadística.';
         return;
       }
       const step = metrics[metric()][3];
-      const min = rank ? 1 : Math.max(0, Math.floor(Math.min(...values) / step - 0.5) * step);
+      const min = rank ? 1 : Math.max(metric() === 6 ? -Infinity : 0, Math.floor(Math.min(...values) / step - 0.5) * step);
       const max = rank
         ? Math.max(2, names.length)
         : min + 4 * step * Math.ceil((Math.max(...values) - min + step / 2) / (4 * step));
       const y = (v) => 16 + (H - 48) * (rank ? (v - 1) / (max - 1) : (max - v) / (max - min));
       let svg = `<svg role="img" aria-label="Evolución semanal por ${rank ? 'posición' : 'valor'}" viewBox="0 0 ${W} ${H}">
-        <rect x="${x(week) - 17}" width="34" height="${H - 15}" rx="4" fill="#ffcc781c"/>`;
+        <rect x="${x(week) - 17}" width="34" height="${H - 15}" rx="4" fill="var(--gold)" opacity=".12"/>`;
       for (let a = 0; a < 5; a++) {
-        const v = min + ((max - min) * a) / 4;
-        svg += `<path d="M37 ${y(v)} H${W - 8}" stroke="var(--line)" stroke-dasharray="3 4"/>
-          <text x="30" text-anchor="end" y="${y(v) + 4}" font-size="12">${fmt(v)}${rank ? 'º' : ''}</text>`;
+        const tick = min + ((max - min) * a) / 4;
+        const v = rank ? Math.round(tick) : tick;
+        svg += `<path d="M48 ${y(v)} H${W - 8}" stroke="var(--line)" stroke-dasharray="3 4"/>
+          <text x="43" text-anchor="end" y="${y(v) + 4}" font-size="12">${fmt(v)}${rank ? 'º' : ''}</text>`;
       }
       for (const w of weeks)
         svg += `<text class="${w === week ? 'selected' : ''}" x="${x(w)}" y="${H - 5}" text-anchor="middle" font-size="12">S${w + 1}</text>`;
@@ -102,7 +118,7 @@ class Weekly extends HTMLElement {
           }
           path += (connect ? 'L' : 'M') + x(w) + ' ' + y(n);
           connect = true;
-          dots += `<circle cx="${x(w)}" cy="${y(n)}" r="${week === w ? 6 : 4}" stroke-width="2.5"><title>${names[i]} · S${w + 1} · ${fmt(n)}${rank ? 'º' : ''}</title></circle>`;
+          dots += `<circle cx="${x(w)}" cy="${y(n)}" r="${week === w ? 6 : 4}" stroke-width="2.5"><title>${names[i]} · S${w + 1} · ${rank ? fmt(n) + 'º' : display(i, w)}</title></circle>`;
         }
         if (dots)
           svg += `<g data-player="${i}" stroke="${color(i)}"><path d="${path}" fill="none" stroke-width="3" stroke-linejoin="round"/>${dots}</g>`;
@@ -130,10 +146,11 @@ class Weekly extends HTMLElement {
         return;
       }
       if (follow || !hasGames(week)) week = latest;
-      const ids = names.map((_, i) => i).sort((a, b) => (value(b, week) ?? -1) - (value(a, week) ?? -1));
+      const ids = names.map((_, i) => i).sort((a, b) => (value(b, week) ?? -Infinity) - (value(a, week) ?? -Infinity));
       const unit = metrics[metric()][2];
       $('unit').textContent = unit;
       $('title').textContent = 'Semana ' + (week + 1);
+      $('value').hidden = $('rank').hidden = general();
       $('value').setAttribute('aria-pressed', !rank);
       $('rank').setAttribute('aria-pressed', rank);
       $('all').textContent = active.length === names.length ? 'Restaurar selección' : 'Mostrar todos';
@@ -147,7 +164,7 @@ class Weekly extends HTMLElement {
       $('legend').innerHTML = active
         .map((i) => {
           const n = point(i, week);
-          return `<button data-player="${i}" style="--c:${color(i)}">${names[i]} · ${fmt(n)}${rank && n != null ? 'º' : ''}</button>`;
+          return `<button data-player="${i}" style="--c:${color(i)}">${names[i]} · ${rank ? fmt(n) + (n == null ? '' : 'º') : display(i, week)}</button>`;
         })
         .join('');
       $('data').innerHTML = ids
@@ -158,7 +175,7 @@ class Weekly extends HTMLElement {
           const change =
             diff == null ? '—' : diff === 0 ? '=' : (diff > 0 ? '▲ ' : '▼ ') + Math.abs(diff);
           return `<tr><td>${fmt(pos)}</td><td><button data-player="${i}" aria-pressed="${active.includes(i)}" style="${active.includes(i) ? '--c:' + color(i) : ''}">${names[i]}</button></td>
-          <td>${fmt(value(i, week))}</td><td class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${change}</td></tr>`;
+          <td>${display(i, week)}</td><td class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${change}</td></tr>`;
         })
         .join('');
       $('info').textContent = week
@@ -171,13 +188,20 @@ class Weekly extends HTMLElement {
           ' · ' +
           top.map((i) => names[i]).join(' y ') +
           ' en cabeza con ' +
-          fmt(value(top[0], week)) +
-          ' ' +
-          unit +
+          display(top[0], week) +
+          ([7, 8].includes(metric()) ? '' : ' ' + unit) +
           '.'
         : 'Sin datos para esta semana.';
-      $('caption').textContent =
-        'Los puestos corresponden a la estadística elegida. La puntuación del torneo se consulta en Clasificación.';
+      $('caption').textContent = ({
+        6: 'Posición general por puntuación de cierre semanal. Los empates comparten puesto.',
+        7: 'El eje muestra LP equivalentes desde Hierro IV. La tabla indica el rango y los LP del cierre.',
+        8: 'Victorias de la semana divididas entre las partidas de esa semana.',
+        9: 'KDA semanal = (asesinatos + asistencias) / muertes. Con cero muertes se divide entre uno.',
+      })[metric()] ?? 'Los puestos corresponden a la estadística elegida.';
+      if (!data[metric()].flat().some(Number.isFinite)) {
+        const missing = {6: 'Score o Rank con rango inicial', 7: 'Rank', 8: 'Wins', 9: 'Kills, Deaths y Assists'};
+        $('caption').textContent = 'Sin valores publicados. Revisa en Rankings el bloque ' + (missing[metric()] ?? metrics[metric()][0]) + '.';
+      }
       paintChart();
     }
     $('all').onclick = () => {
@@ -189,7 +213,11 @@ class Weekly extends HTMLElement {
       focus = -1;
       render();
     };
-    $('metric').onchange = render;
+    $('metric').onchange = () => {
+      rank = general();
+      follow = true;
+      render();
+    };
     $('value').onclick = () => {
       rank = false;
       render();
@@ -251,6 +279,18 @@ class Weekly extends HTMLElement {
         return;
       clearTimeout(timer);
 
+      if (demo) {
+        if (data) return;
+        try {
+          const { sampleWeeks } = await import('./weekly-demo.js?v=3.6.1');
+          if (!this.isConnected) return;
+          data = sampleWeeks(names);
+          render();
+        } catch {
+          $('notice').textContent = 'No se pudo cargar la demo. Comprueba js/weekly-demo.js.';
+        }
+        return;
+      }
       if (Date.now() < start) {
         $('notice').textContent =
           'Pendiente de inicio · Las estadísticas semanales estarán disponibles a partir del ' +
@@ -266,7 +306,7 @@ class Weekly extends HTMLElement {
       const timeout = setTimeout(() => controller.abort(), 15000);
       if (!data) $('notice').textContent = 'Consultando Rankings…';
       try {
-        const next = await csv(rankingsURL, (text) => readWeekly(text, names), controller.signal);
+        const next = await csv(rankingsURL, (text) => readWeekly(text, names, this.edition), controller.signal);
         if (!this.isConnected) return;
         // Al comenzar quizá solo haya jugado una persona. Dar prioridad a
         // quienes ya tienen datos, sin cambiar la selección en cada recarga.
@@ -274,6 +314,9 @@ class Weekly extends HTMLElement {
           const played = names.map((_, i) => i).filter((i) => next[1][i].some(Boolean));
           if (played.length) active = played.slice(0, 3);
         }
+        // Si todavía no hay puntuaciones, abrir una métrica con datos.
+        if (!data && !next[6].flat().some(Number.isFinite) && metric() === 6 && !general())
+          $('metric').value = next[0].flat().some(Number.isFinite) ? '0' : '1';
         data = next;
         $('notice').textContent = '';
         render();

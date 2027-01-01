@@ -59,13 +59,13 @@ select {
 }
 
 button[aria-pressed='true'] {
-  color: #ffda90;
-  border-color: #dfa952;
-  background: #372d21;
+  color: var(--gold);
+  border-color: var(--gold);
+  background: color-mix(in srgb,var(--gold) 13%,var(--panel));
 }
 button:hover,
 select:hover {
-  border-color: #ffda90;
+  border-color: var(--gold);
 }
 
 .layout {
@@ -159,7 +159,7 @@ p {
 }
 
 #lead {
-  border-left: 3px solid #ffc66b;
+  border-left: 3px solid var(--gold);
   padding: 12px 14px;
   background: #ffffff06;
   font-size: 14px;
@@ -284,13 +284,13 @@ button:disabled {
 }
 
 :host([light]) button[aria-pressed='true']:not(td button, #legend button) {
-  background: #fff0d6;
-  color: #825800;
-  border-color: #825800;
+  background: color-mix(in srgb,var(--gold) 13%,var(--panel));
+  color: var(--gold);
+  border-color: var(--gold);
 }
 
 :host([light]) #lead {
-  background: #ffefd9;
+  background: color-mix(in srgb,var(--gold) 13%,var(--panel));
   color: var(--ink);
 }
 
@@ -323,4 +323,16 @@ button:disabled {
   .layout {
     gap: 12px;
   }
+}
+
+.demoBar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:12px 0; }
+.demoBar strong { color:var(--gold); }
+.demoBar:has([aria-pressed=true]) { border:1px dashed var(--gold); padding:10px; }
+.layout > section, .row label { min-width:0; }
+#metric { max-width:100%; }
+#graph { overflow:visible; }
+@media(max-width:500px) {
+  td { font-size:12px; padding:6px 2px; }
+  td button { font-size:16px; gap:4px; }
+  .layout { grid-template-columns:minmax(0,1fr); }
 }
