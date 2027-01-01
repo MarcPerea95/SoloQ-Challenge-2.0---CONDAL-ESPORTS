@@ -6,6 +6,7 @@ test('Todas las ediciones mantienen sus secciones y el archivo tiene navegación
   for (const key of [
     'clasificacion',
     'estadisticas',
+    'perfiles',
     'campeones',
     'comparar',
     'mapa',
@@ -14,7 +15,7 @@ test('Todas las ediciones mantienen sus secciones y el archivo tiene navegación
   ]) {
     assert.ok(sections(false)[key], key);
   }
-  for (const key of ['resumen', 'fama', 'ediciones', 'comparar']) assert.ok(sections(true)[key], key);
+  for (const key of ['resumen', 'perfiles', 'fama', 'ediciones', 'comparar']) assert.ok(sections(true)[key], key);
 });
 
 function season(id, status, results) {

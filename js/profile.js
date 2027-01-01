@@ -1,6 +1,6 @@
 import { championPanel } from './matchups.js';
 // Ficha de jugador. Recibe funciones para consultar la clasificación actual sin duplicarla.
-import { $, el, box, action, selector, cards, champ, rankCell, diffBadge, art } from './ui.js';
+import { picks, el, box, action, selector, cards, champ, rankCell, diffBadge, art } from './ui.js';
 import { format, code, day, pct, signed, duration, short } from './format.js';
 import { play, sparks } from './motion.js';
 import { champions } from './catalog.js';
@@ -8,6 +8,7 @@ import { awards } from './seasons.js';
 import { series } from './highlights.js';
 import { groups, metric } from './metrics.js';
 export function createProfile({
+  openFull,
   dialog,
   identity,
   current,
@@ -212,10 +213,8 @@ export function createProfile({
     }
     return list;
   }
-  // Cambiar de jugador sustituye el contenido del diálogo ya abierto.
-  function profile(p, selected = 'Resumen', direction = 0) {
-    const standings = getStandings();
-    const pos = standings.indexOf(p);
+  // Ambos formatos comparten la misma cabecera y los mismos cálculos.
+  function overview(p) {
     const cover = box('cover');
     if (p.pool.length) cover.append(art('splash', p.pool[0], p.pool[0]));
     const scope = globalPage
@@ -233,6 +232,80 @@ export function createProfile({
     );
     if (useDiff) heading.append(box('diffLine', 'Puntuación', diffBadge(p)));
     cover.append(heading);
+    const metrics = cards(
+      [
+        ['Partidas', p.games],
+        ['V / D', p.w + ' / ' + p.l],
+        ['Winrate', pct(p.wr)],
+        ['KDA', p.kda],
+      ],
+      'profileKPIs'
+    );
+    if (p.wr != null) {
+      const meter = el('i', '', 'winMeter');
+      meter.style.setProperty('--wins', p.wr + '%');
+      metrics.children[2].append(meter);
+    }
+    return { cover, metrics };
+  }
+
+  let playerId, selected = 'Resumen', focusOnOpen = false;
+
+  function quick(p, direction = 0) {
+    const { cover, metrics } = overview(p);
+    const list = getStandings();
+    const pos = list.indexOf(p);
+    const info = box('quickInfo');
+    if (useDiff) info.append(box('diffLine', 'Rango inicial', p.initial ? rankCell(p.initial) : 'Pendiente'));
+    if (p.pool.length) info.append(box('diffLine', 'Más jugados', picks(p)));
+    if (p.recent.length) {
+      const form = box('form');
+      for (const result of p.recent) {
+        const mark = el('b', result);
+        if (result === 'V') mark.className = 'v';
+        form.append(mark);
+      }
+      info.append(box('diffLine', 'Últimas partidas', form));
+    }
+    const foot = box('profileFoot');
+    if (list.length > 1) {
+      for (const delta of [-1, 1]) {
+        const arrow = action(delta < 0 ? '←' : '→', () =>
+          quick(list[(pos + delta + list.length) % list.length], delta), 'stepPlayer');
+        arrow.setAttribute('aria-label', delta < 0 ? 'Jugador anterior' : 'Jugador siguiente');
+        foot.append(arrow);
+      }
+    }
+    foot.append(action('Ver perfil completo', () => {
+      playerId = p.id;
+      selected = 'Resumen';
+      focusOnOpen = true;
+      dialog.close();
+      openFull();
+    }, 'comparePlayer'));
+    dialog.querySelector('article').replaceChildren(cover, metrics, info, foot);
+    dialog.setAttribute('aria-label', 'Ficha rápida de ' + p.name);
+    if (!dialog.open) dialog.showModal();
+    if (direction) foot.children[direction < 0 ? 0 : 1].focus({ preventScroll: true });
+    dialog.scrollTop = 0;
+    sparks(cover, 16, 61);
+  }
+
+  // La selección se conserva por identidad aunque cambie la clasificación.
+  function full(host) {
+    const standings = getStandings();
+    const p = standings.find(person => person.id === playerId) ?? standings[0];
+    playerId = p.id;
+    const { cover, metrics } = overview(p);
+    const chooser = selector('Seleccionar jugador', standings.map(person => [person.id, person.name]),
+      p.id, id => {
+        playerId = id;
+        full(host);
+        host.querySelector('.profileTools select').focus({ preventScroll: true });
+      });
+    const tools = box('profileTools', el('h2', 'Perfil de los jugadores'), chooser);
+    const other = standings.find(person => person !== p);
+    if (other) tools.append(action('Comparar jugadores', () => comparePlayers(p.id, other.id), 'comparePlayer'));
     const body = el('section'),
       tabs = box('innerTabs'),
       details = box('details');
@@ -347,58 +420,23 @@ export function createProfile({
       for (const [label, b] of buttons) b.setAttribute('aria-pressed', String(label === title));
       details.replaceChildren(views[title]());
       details.scrollTop = 0;
-      if (dialog.open) buttons.get(title).focus({ preventScroll: true });
+
     }
     for (const title of Object.keys(views)) {
       const tab = action(title, () => show(title), 'tab');
       buttons.set(title, tab);
       tabs.append(tab);
     }
-    const metrics = cards(
-      [
-        ['Partidas', p.games],
-        ['V / D', p.w + ' / ' + p.l],
-        ['Winrate', pct(p.wr)],
-        ['KDA', p.kda],
-      ],
-      'profileKPIs'
-    );
-    if (p.wr != null) {
-      const meter = el('i', '', 'winMeter');
-      meter.style.setProperty('--wins', p.wr + '%');
-      metrics.children[2].append(meter);
-    }
     body.append(metrics, tabs, details);
-    const foot = box('profileFoot');
-    if (standings.length > 1) {
-      const step = (delta) =>
-        profile(standings[(pos + delta + standings.length) % standings.length], selected, delta);
-      const arrow = (delta) => {
-        const btn = action(delta < 0 ? '←' : '→', () => step(delta), 'stepPlayer');
-        btn.setAttribute('aria-label', delta < 0 ? 'Jugador anterior' : 'Jugador siguiente');
-        return btn;
-      };
-      foot.append(
-        arrow(-1),
-        el('span', pos + 1 + ' / ' + standings.length),
-        arrow(1),
-        action(
-          'Comparar jugadores',
-          () => {
-            dialog.close();
-            comparePlayers(p.id, standings.find((q) => q !== p).id);
-          },
-          'comparePlayer'
-        )
-      );
-    }
-    $('article').replaceChildren(cover, body, foot);
-    dialog.setAttribute('aria-label', 'Perfil de ' + p.name);
+    const page = el('article', '', 'fullProfile');
+    page.append(cover, body);
+    host.replaceChildren(tools, page);
     show(selected);
-    if (!dialog.open) dialog.showModal();
-    if (direction) foot.querySelectorAll('button')[direction < 0 ? 0 : 1].focus({ preventScroll: true });
-    dialog.scrollTop = 0;
-    sparks(cover, 16, 61);
+    if (focusOnOpen) {
+      focusOnOpen = false;
+      chooser.focus({ preventScroll: true });
+      tools.scrollIntoView({ block: 'start' });
+    }
   }
   // El cierre nativo conserva el foco de retorno. Escape sigue funcionando sin movimiento.
   // Si se reduce el movimiento, el cierre se completa de inmediato.
@@ -434,5 +472,5 @@ export function createProfile({
     dismiss();
   };
 
-  return profile;
+  return { quick, full };
 }

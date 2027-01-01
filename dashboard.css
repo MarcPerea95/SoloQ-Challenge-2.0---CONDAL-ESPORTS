@@ -1463,12 +1463,12 @@ nav a:focus-visible::after,
     right: 10px;
     border: 1px solid #ffffff40;
   }
-  dialog .innerTabs {
+  .fullProfile .innerTabs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
-  dialog .innerTabs .tab {
+  .fullProfile .innerTabs .tab {
     font-size: clamp(13px, 3.8vw, 17px);
     letter-spacing: 0;
   }
@@ -1670,7 +1670,7 @@ nav a:focus-visible::after,
   .vivid .profileTitle {
     z-index: var(--copy-layer);
   }
-  .vivid dialog[open] .details > * {
+  .vivid .fullProfile .details > * {
     animation: rankReveal var(--enter) var(--ease-out) calc(var(--order, 0) * 45ms) backwards;
   }
   .vivid .revealStage .hallCup {
@@ -1914,11 +1914,11 @@ nav a:focus-visible::after,
   }
 }
 
-/* Ficha de jugador. Solo se desplaza el contenido de la pestaña. */
+/* Ficha rápida y cabecera común del perfil. */
 dialog[open] {
-  width: min(920px, 96vw);
+  width: min(680px, 96vw);
   max-height: 94dvh;
-  overflow: hidden;
+  overflow: auto;
   border-color: color-mix(in srgb, var(--gold) 42%, var(--line));
 }
 dialog form {
@@ -1928,27 +1928,7 @@ dialog form button {
   min-height: 40px;
   border: 1px solid #fff4;
 }
-dialog article {
-  height: min(830px, 92dvh);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-columns: minmax(0, 1fr);
-}
-dialog article section {
-  min-height: 0;
-  padding: 0;
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  grid-template-columns: minmax(0, 1fr);
-}
-dialog .details {
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 16px 22px;
-  scrollbar-color: var(--line) transparent;
-  background: var(--bg);
-}
-dialog .cover {
+:is(dialog, .fullProfile) .cover {
   height: clamp(155px, 22dvh, 204px);
   background:
     repeating-linear-gradient(120deg, transparent 0 34px, #ddba7012 35px 36px),
@@ -1956,10 +1936,10 @@ dialog .cover {
 }
 /* Fichas: el punto focal se expresa como fracción del splash original de Data Dragon.
    El límite superior protege la frente cuando la cara está cerca del borde. */
-dialog .cover {
+:is(dialog, .fullProfile) .cover {
   container-type: size;
 }
-dialog .cover > img {
+:is(dialog, .fullProfile) .cover > img {
   position: absolute;
   inset: 0 0 0 auto;
   margin: 0;
@@ -1968,72 +1948,72 @@ dialog .cover > img {
   object-position: 50% 6%;
   mask-image: linear-gradient(90deg, transparent, #000 22%, #000 92%, transparent);
 }
-dialog .cover > img[title='Ahri'] {
+:is(dialog, .fullProfile) .cover > img[title='Ahri'] {
   --fx: 0.61;
   --fy: 0.24;
 }
-dialog .cover > img[title='Akali'] {
+:is(dialog, .fullProfile) .cover > img[title='Akali'] {
   --fx: 0.49;
   --fy: 0.17;
 }
-dialog .cover > img[title='Caitlyn'] {
+:is(dialog, .fullProfile) .cover > img[title='Caitlyn'] {
   --fx: 0.74;
   --fy: 0.22;
 }
-dialog .cover > img[title='Gwen'] {
+:is(dialog, .fullProfile) .cover > img[title='Gwen'] {
   --fx: 0.48;
   --fy: 0.17;
 }
-dialog .cover > img[title='Kaisa'] {
+:is(dialog, .fullProfile) .cover > img[title='Kaisa'] {
   --fx: 0.5;
   --fy: 0.2;
 }
-dialog .cover > img[title='Leona'] {
+:is(dialog, .fullProfile) .cover > img[title='Leona'] {
   --fx: 0.74;
   --fy: 0.14;
 }
-dialog .cover > img[title='Nami'] {
+:is(dialog, .fullProfile) .cover > img[title='Nami'] {
   --fx: 0.79;
   --fy: 0.29;
 }
-dialog .cover > img[title='Ornn'] {
+:is(dialog, .fullProfile) .cover > img[title='Ornn'] {
   --fx: 0.5;
   --fy: 0.32;
 }
-dialog .cover > img[title='Pyke'] {
+:is(dialog, .fullProfile) .cover > img[title='Pyke'] {
   --fx: 0.49;
   --fy: 0.32;
 }
-dialog .cover > img[title='Sett'] {
+:is(dialog, .fullProfile) .cover > img[title='Sett'] {
   --fx: 0.49;
   --fy: 0.13;
 }
-dialog .cover > img[title='Soraka'] {
+:is(dialog, .fullProfile) .cover > img[title='Soraka'] {
   --fx: 0.53;
   --fy: 0.17;
 }
-dialog .cover > img[title='Syndra'] {
+:is(dialog, .fullProfile) .cover > img[title='Syndra'] {
   --fx: 0.49;
   --fy: 0.2;
 }
-dialog .cover > img[title='Thresh'] {
+:is(dialog, .fullProfile) .cover > img[title='Thresh'] {
   --fx: 0.61;
   --fy: 0.24;
 }
-dialog .cover > img[title='Veigar'] {
+:is(dialog, .fullProfile) .cover > img[title='Veigar'] {
   --fx: 0.65;
   --fy: 0.33;
 }
-dialog .cover > img[title='Vi'] {
+:is(dialog, .fullProfile) .cover > img[title='Vi'] {
   --fx: 0.67;
   --fy: 0.25;
 }
-dialog .cover > img[title='Viego'] {
+:is(dialog, .fullProfile) .cover > img[title='Viego'] {
   --fx: 0.76;
   --fy: 0.19;
 }
 @supports (width: 1cqw) {
-  dialog .cover > img[alt=''] {
+  :is(dialog, .fullProfile) .cover > img[alt=''] {
     /* Las unidades del contenedor responden a la ficha incluso al girar el móvil.
        Se limita el aumento en escritorio sin estirar la ilustración. */
     --art-width: clamp(360px, 94cqw, 420cqh);
@@ -2046,7 +2026,7 @@ dialog .cover > img[title='Viego'] {
     mask-image: linear-gradient(90deg, transparent, #000 20%, #000 85%, transparent);
   }
 }
-dialog .cover > img:not([alt='']) {
+:is(dialog, .fullProfile) .cover > img:not([alt='']) {
   width: 48%;
   object-fit: contain;
   object-position: center;
@@ -2066,27 +2046,27 @@ dialog .cover > img:not([alt='']) {
   }
 }
 
-dialog .cover:after {
+:is(dialog, .fullProfile) .cover:after {
   background:
     linear-gradient(90deg, #05111f 18%, #061321ba 39%, transparent 80%),
     linear-gradient(0deg, #04102195, transparent 65%);
 }
-dialog .profileTitle {
+:is(dialog, .fullProfile) .profileTitle {
   bottom: 14px;
   left: 24px;
 }
-dialog .profileTitle small {
+:is(dialog, .fullProfile) .profileTitle small {
   font:
     700 12px Inter,
     Arial;
   text-transform: uppercase;
   letter-spacing: 1.6px;
 }
-dialog .profileTitle .id {
+:is(dialog, .fullProfile) .profileTitle .id {
   font-size: clamp(34px, 5dvh, 48px);
   margin: 4px 0;
 }
-dialog .profileTitle .id img {
+:is(dialog, .fullProfile) .profileTitle .id img {
   width: 46px;
   height: 46px;
   border: 2px solid #edc677;
@@ -2139,15 +2119,15 @@ dialog .profileTitle .id img {
   border-radius: 4px;
   background: linear-gradient(to right, var(--win) var(--wins), var(--loss) 0);
 }
-dialog .innerTabs {
+.fullProfile .innerTabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0;
 }
-dialog .innerTabs .tab {
+.fullProfile .innerTabs .tab {
   min-height: 44px;
 }
-dialog .tab[aria-pressed='true'] {
+:is(dialog, .fullProfile) .tab[aria-pressed='true'] {
   background: linear-gradient(transparent, color-mix(in srgb, var(--gold) 9%, transparent));
 }
 .profileSplit,
@@ -2164,7 +2144,7 @@ dialog .tab[aria-pressed='true'] {
   background: var(--panel);
   padding: 14px;
 }
-dialog h3,
+:is(dialog, .fullProfile) h3,
 .statHead strong {
   margin: 0;
   color: var(--gold);
@@ -2265,17 +2245,17 @@ dialog h3,
   text-align: right;
   font-size: 13px;
 }
-dialog .overviewBody .metrics {
+.fullProfile .overviewBody .metrics {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   margin: 12px 0;
 }
-dialog .overviewBody .metric {
+.fullProfile .overviewBody .metric {
   padding: 10px;
   background: var(--panel);
   overflow-wrap: anywhere;
 }
-dialog .overviewBody .metric small {
+.fullProfile .overviewBody .metric small {
   letter-spacing: 0;
   font-size: 10px;
 }
@@ -2371,27 +2351,21 @@ dialog button:focus-visible {
     max-height: 98dvh;
     border-radius: 14px 14px 0 0;
   }
-  dialog article {
-    height: calc(96dvh - env(safe-area-inset-bottom));
-  }
-  dialog .details {
-    padding: 10px;
-  }
-  dialog .cover {
+  :is(dialog, .fullProfile) .cover {
     height: 150px;
   }
-  dialog .profileTitle {
+  :is(dialog, .fullProfile) .profileTitle {
     left: 14px;
     bottom: 10px;
   }
-  dialog .profileTitle .id img {
+  :is(dialog, .fullProfile) .profileTitle .id img {
     width: 37px;
     height: 37px;
   }
-  dialog .profileTitle .id {
+  :is(dialog, .fullProfile) .profileTitle .id {
     font-size: 31px;
   }
-  dialog .profileTitle small {
+  :is(dialog, .fullProfile) .profileTitle small {
     font-size: 10px;
   }
   .profileKPIs {
@@ -2404,7 +2378,7 @@ dialog button:focus-visible {
     letter-spacing: 0;
     font-size: 9px;
   }
-  dialog .innerTabs .tab {
+  .fullProfile .innerTabs .tab {
     font-size: clamp(13px, 3.8vw, 16px);
     letter-spacing: 0;
   }
@@ -2413,10 +2387,10 @@ dialog button:focus-visible {
     grid-template-columns: 100%;
     gap: 8px;
   }
-  dialog .overviewBody .metrics {
+  .fullProfile .overviewBody .metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  dialog .overviewBody .metric b {
+  .fullProfile .overviewBody .metric b {
     font-size: 20px;
   }
   .profileBox,
@@ -2466,13 +2440,6 @@ dialog button:focus-visible {
   dialog[open] {
     overflow: auto;
   }
-  dialog article {
-    height: auto;
-    display: block;
-  }
-  dialog .details {
-    overflow: visible;
-  }
   dialog .profileFoot {
     position: sticky;
     bottom: 0;
@@ -2501,7 +2468,7 @@ dialog button:focus-visible {
   outline-offset: -2px;
   background: color-mix(in srgb, var(--gold) 9%, var(--panel));
 }
-dialog .profileTitle .fallback {
+:is(dialog, .fullProfile) .profileTitle .fallback {
   color: #edc677;
   border-color: #edc67780;
 }
@@ -3835,4 +3802,48 @@ body {
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .duelCard > img { transition:transform 500ms var(--ease-out); }
   .duelCard:hover > img { transform:scale(1.07); }
+}
+
+/* Ficha rápida. La altura depende de la información disponible. */
+
+
+.quickInfo { padding:0 20px; }
+.quickInfo .diffLine {
+  justify-content:space-between; flex-wrap:wrap; padding:10px 0;
+  border-top:1px solid var(--line); font-size:14px;
+}
+.quickInfo .form, .quickInfo .icons { display:flex; }
+.quickInfo .icons img { width:32px; height:32px; }
+.quickInfo:empty { display:none; }
+dialog .profileFoot { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+/* El perfil completo utiliza el desplazamiento de la página. */
+.profileTools {
+  display:flex; align-items:center; flex-wrap:wrap; gap:12px;
+  margin:16px 0; scroll-margin-block-start:12px;
+}
+.profileTools h2 { font-size:clamp(24px,3vw,38px); margin:0 auto 0 0; }
+.profileTools select { min-width:155px; min-height:44px; }
+.profileTools .comparePlayer { margin:0; }
+.fullProfile { border:1px solid var(--line); background:var(--panel); border-radius:8px; }
+.fullProfile .cover { height:clamp(210px,21vw,310px); border-radius:8px 8px 0 0; }
+.fullProfile > section { padding:0; }
+.fullProfile .details { background:var(--bg); padding:clamp(10px,2vw,28px); }
+.fullProfile .statGrid { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+.fullProfile .innerTabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.fullProfile .tab { min-height:48px; }
+.fullProfile .plot { height:clamp(160px,18vw,260px); }
+.fullProfile .statPair { font-size:14px; }
+.fullProfile .statHead { flex-wrap:wrap; }
+.fullProfile .statHead select { max-width:100%; }
+@media (max-width:760px) {
+  dialog[open] { width:100%; }
+  dialog .profileFoot { padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .quickInfo { padding:0 12px; }
+  .profileTools h2 { width:100%; }
+  .profileTools select, .profileTools .comparePlayer { flex:1 1 124px; min-width:0; }
+  .profileTools .comparePlayer, dialog .comparePlayer { font-size:14px; padding:0 8px; }
+  .fullProfile .cover { height:182px; }
+  .fullProfile .innerTabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fullProfile .innerTabs .tab { font-size:17px; }
 }

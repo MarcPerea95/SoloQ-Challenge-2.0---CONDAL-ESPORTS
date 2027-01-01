@@ -18,13 +18,13 @@ import {
 import { format, code, day, pct, signed, duration } from './format.js';
 import { motionEnabled, play, sparks, unfold, installMotion, present } from './motion.js';
 import { champions } from './catalog.js';
-import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js';
+import { byChampion, roster, matchOrder, sections, dataset } from './seasons.js?v=3.4.0';
 import { historyPicks, totals, phase, applyHistory, readHistory } from './history.js';
 import { championsOf, highlights } from './highlights.js';
 import { usesDifferential } from './score.js';
 import { stats } from './core.js';
 import { draw, statFilters } from './board.js';
-import { createProfile } from './profile.js';
+import { createProfile } from './profile.js?v=3.4.0';
 import { combatMap } from './map.js';
 import { trophies, hallOfFame, historyCompare } from './hall.js';
 import { players, historyURL, refreshMs, backupIcon, editions, current as home } from './config.js';
@@ -81,7 +81,8 @@ function tick() {
 }
 let clockVisible = false;
 
-const profile = createProfile({
+const { quick: profile, full } = createProfile({
+  openFull: () => go('perfiles'),
   dialog,
   identity,
   current,
@@ -426,6 +427,7 @@ function render() {
     content.append(el('p', 'No hay participantes disponibles.', 'empty'));
     return;
   }
+  if (route === 'perfiles') return full(content);
   if (main || route === 'estadisticas' || route === 'resumen') {
     const analytics = route === 'estadisticas';
     const drawTable = () => draw({ analytics, globalPage, standings, useDiff, rankCaption, identity });

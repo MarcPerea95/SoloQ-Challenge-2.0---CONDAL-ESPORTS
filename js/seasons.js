@@ -219,6 +219,7 @@ export const sections = (globalPage, edition) =>
   globalPage
     ? {
         resumen: 'Resumen',
+        perfiles: 'Perfil de los jugadores',
         fama: 'Salón de la Fama',
         trofeos: 'Trofeos y logros',
         ediciones: 'Comparar ediciones',
@@ -230,6 +231,7 @@ export const sections = (globalPage, edition) =>
         clasificacion: 'Clasificación',
         ...(edition?.weeklyGid || edition?.weeklyURL ? { semanal: 'Progresión Semanal' } : {}),
         estadisticas: 'Estadísticas',
+        perfiles: 'Perfil de los jugadores',
         campeones: 'Campeones',
         comparar: 'Comparar',
         mapa: 'Mapa de combate',

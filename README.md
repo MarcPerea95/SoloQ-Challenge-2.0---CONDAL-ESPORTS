@@ -1,9 +1,17 @@
-# Condal Esports · SoloQ Challenge 3.3.0
+# Condal Esports · SoloQ Challenge 3.4.0
 
 Clasificación por edición e histórico global para GitHub Pages. HTML, CSS y módulos JavaScript nativos. Sin compilación, backend ni claves de Riot en el navegador.
 
 - [Edición de portada](index.html) · [Challenge 1](index.html?sc=c1) · [Challenge 2](index.html?sc=c2) · [Challenge 3](index.html?sc=c3)
 - [Histórico global](archive.html) · [Salón de la Fama](archive.html#fama) · [Trofeos y logros](archive.html#trofeos)
+
+## Actualización 3.4.0 · Perfil de los jugadores
+
+La ficha rápida muestra rango, puntuación cuando corresponde, partidas, victorias y derrotas, winrate, KDA, principales campeones y forma reciente según la disponibilidad de datos. Usa las flechas para cambiar de participante o pulsa **Ver perfil completo**.
+
+La pestaña **Perfil de los jugadores** (`#perfiles`) está disponible en cada edición y en el Histórico. El selector mantiene la sección principal al cambiar de jugador. El resumen incluye el desglose de puntuación de SC2 y SC3. Estadísticas contiene el gráfico ampliado y sus métricas. Campeones mantiene Némesis y presas en las ediciones con esta fuente. Últimas 10 muestra el detalle reciente. Comparar jugadores abre la comparativa con el jugador elegido.
+
+Desde 3.3.0 copia el contenido del ZIP sobre la raíz y publica todos los cambios juntos. Se actualizan las referencias de caché en ambas páginas. Comprueba el acceso desde el podio y la tabla, el cierre con Escape, el cambio de jugador y el diseño de dos columnas de botones en móvil.
 
 ## Actualización 3.3.0 · Némesis y presas
 
